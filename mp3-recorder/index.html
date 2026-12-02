@@ -58,7 +58,36 @@
   .item .row button{flex:1;padding:10px;min-height:42px;font-size:14px}
   .dl{background:var(--ok);color:#06281a;font-weight:600}
   .empty{color:var(--dim);font-size:14px;text-align:center;padding:8px}
-  h2{font-size:15px;font-weight:600;margin-bottom:12px}
+  h2{font-size:15px;font-weight:600}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .head button{padding:10px 14px;min-height:42px;font-size:14px}
+  .folder{font-size:13px;color:var(--dim);margin-bottom:12px;display:none}
+  .folder.show{display:block}
+  .flist{display:grid;gap:6px;margin-bottom:14px}
+  .frow{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .frow .fn{flex:1;word-break:break-all}
+  .frow .fs{color:var(--dim);font-size:12px;white-space:nowrap}
+  .frow button{padding:6px 12px;min-height:34px;font-size:13px}
+
+  /* 편집기 */
+  .ed-empty{color:var(--dim);font-size:14px;display:grid;gap:12px;justify-items:start}
+  .ed-name{font-size:14px;font-weight:600;word-break:break-all;margin-bottom:12px}
+  .wave{position:relative;height:120px;background:#101216;border:1px solid var(--line);border-radius:10px;overflow:hidden;
+        touch-action:none;user-select:none;cursor:pointer}
+  .wave canvas{position:absolute;inset:0;width:100%;height:100%}
+  .shade{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.62);pointer-events:none}
+  .shade.l{left:0} .shade.r{right:0}
+  .handle{position:absolute;top:0;bottom:0;width:22px;margin-left:-11px;cursor:ew-resize;z-index:2}
+  .handle::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--warn)}
+  .handle::after{content:"";position:absolute;left:3px;top:50%;width:16px;height:30px;margin-top:-15px;border-radius:5px;background:var(--warn)}
+  .playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;z-index:1}
+  .ed-times{display:flex;justify-content:space-between;gap:8px;font:13px ui-monospace,Consolas,monospace;color:var(--dim);margin-top:8px;flex-wrap:wrap}
+  .ed-times b{color:var(--text);font-weight:500}
+  .ed-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+  .ed-btns button{padding:12px 8px;font-size:15px}
+  .cut{background:var(--warn);color:#2a1a00;font-weight:600}
+  .save{width:100%;margin-top:8px}
+  .tip{font-size:13px;color:var(--dim);margin-top:10px}
 </style>
 </head>
 <body>
@@ -115,8 +144,44 @@
   </div>
 
   <div class="card">
-    <h2>녹음 목록</h2>
+    <div class="head">
+      <h2>녹음 목록</h2>
+      <button class="ghost" id="folderBtn">📂 다운로드 폴더 열기</button>
+    </div>
+    <div class="folder" id="folderInfo"></div>
+    <div class="flist" id="flist"></div>
     <div class="list" id="list"><div class="empty">아직 녹음한 파일이 없습니다.</div></div>
+  </div>
+
+  <div class="card" id="editor">
+    <h2 style="margin-bottom:12px">녹음 파일 편집</h2>
+    <div class="ed-empty" id="edEmpty">
+      <span>목록에서 <b>편집</b>을 누르거나, PC에 있는 오디오 파일을 불러오세요.</span>
+      <button class="ghost" id="edOpen">파일 불러오기</button>
+      <input type="file" id="edFile" accept="audio/*,.mp3" hidden>
+    </div>
+    <div id="edBody" hidden>
+      <div class="ed-name" id="edName"></div>
+      <div class="wave" id="wave">
+        <canvas id="waveCv"></canvas>
+        <div class="shade l" id="shL"></div><div class="shade r" id="shR"></div>
+        <div class="playhead" id="ph"></div>
+        <div class="handle" id="hS" title="시작 위치"></div>
+        <div class="handle" id="hE" title="끝 위치"></div>
+      </div>
+      <div class="ed-times">
+        <span>시작 <b id="tS">0:00.00</b></span>
+        <span>끝 <b id="tE">0:00.00</b></span>
+        <span>남는 길이 <b id="tL">0:00.00</b> / <span id="tT">0:00.00</span></span>
+      </div>
+      <div class="ed-btns">
+        <button class="ghost" id="edPlay">▶ 구간 재생</button>
+        <button class="cut" id="edCut">✂ 자르기</button>
+        <button class="ghost" id="edUndo" disabled>↶ Undo</button>
+      </div>
+      <button class="primary save" id="edSave">편집본 MP3로 저장</button>
+      <p class="tip">노란 손잡이를 끌어 남길 구간의 시작과 끝을 정한 뒤 <b>자르기</b>를 누르면 앞뒤가 잘려 나갑니다. 파형을 누르면 그 위치부터 재생합니다.</p>
+    </div>
   </div>
 </div>
 
@@ -618,16 +683,210 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
       <div class="top"><span class="name"></span>
         <span class="meta">${fmt(dur)} · ${(blob.size/1048576).toFixed(1)}MB · ${kbps}k ${ch===2?'스테레오':'모노'}</span></div>
       <audio controls preload="metadata"></audio>
-      <div class="row"><button class="dl">MP3 내려받기</button><button class="ghost del">삭제</button></div>`;
+      <div class="row"><button class="dl">MP3 내려받기</button><button class="ghost ed">편집</button><button class="ghost del">삭제</button></div>`;
     el.querySelector('.name').textContent = name;
     el.querySelector('audio').src = url;
-    el.querySelector('.dl').onclick = () => { const a=document.createElement('a'); a.href=url; a.download=name; a.click(); };
+    el.querySelector('.dl').onclick = () => saveBlob(blob, name);
+    el.querySelector('.ed').onclick = () => loadToEditor(blob, name);
     el.querySelector('.del').onclick = () => {
       URL.revokeObjectURL(url); el.remove();
       if (!list.children.length) list.innerHTML = '<div class="empty">아직 녹음한 파일이 없습니다.</div>';
     };
     list.prepend(el);
   }
+
+  // ---------- MP3 인코딩 (편집본 저장용) ----------
+  function encodeMp3(buf, kbps){
+    return new Promise(res => {
+      const ch = buf.numberOfChannels > 1 ? 2 : 1;
+      const w = new Worker(workerURL);
+      w.onmessage = e => { if (e.data.type==='done'){ res(e.data.blob); w.terminate(); } };
+      w.postMessage({ type:'init', channels: ch, sampleRate: buf.sampleRate, kbps });
+      const STEP = buf.sampleRate * 10;   // 10초씩 나눠 전송
+      for (let i=0;i<buf.length;i+=STEP){
+        const l = buf.getChannelData(0).slice(i, i+STEP);
+        const r = ch===2 ? buf.getChannelData(1).slice(i, i+STEP) : null;
+        w.postMessage({ type:'data', l, r }, r ? [l.buffer, r.buffer] : [l.buffer]);
+      }
+      w.postMessage({ type:'finish' });
+    });
+  }
+
+  // ---------- 다운로드 폴더 ----------
+  let dirHandle = null;
+  async function saveBlob(blob, name){
+    if (dirHandle){
+      try{
+        if (await dirHandle.requestPermission({mode:'readwrite'}) !== 'granted') throw new Error('권한 없음');
+        const fh = await dirHandle.getFileHandle(name, { create:true });
+        const ws = await fh.createWritable(); await ws.write(blob); await ws.close();
+        showMsg(`「${dirHandle.name}」 폴더에 ${name} 을(를) 저장했습니다.`, 'info');
+        listFolder(); return;
+      }catch(e){ showMsg('폴더에 바로 저장하지 못해 일반 다운로드로 저장합니다: '+e.message); }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+
+  async function openFolder(){
+    if (!window.showDirectoryPicker){
+      showMsg('이 브라우저는 폴더 열기를 지원하지 않습니다. PC용 크롬이나 엣지에서 써 주세요.'); return;
+    }
+    try{
+      dirHandle = await showDirectoryPicker({ id:'mp3rec', startIn:'downloads', mode:'readwrite' });
+    }catch(e){ if (e.name!=='AbortError') showMsg('폴더를 열지 못했습니다: '+e.message); return; }
+    $('folderBtn').textContent = '📂 다른 폴더 열기';
+    listFolder();
+  }
+
+  async function listFolder(){
+    if (!dirHandle) return;
+    const files = [];
+    for await (const [name, h] of dirHandle.entries()){
+      if (h.kind==='file' && /\.(mp3|wav|m4a|ogg|webm)$/i.test(name)){
+        const f = await h.getFile(); files.push(f);
+      }
+    }
+    files.sort((a,b) => b.lastModified - a.lastModified);
+    const info = $('folderInfo');
+    info.textContent = `연결된 폴더: ${dirHandle.name} · 오디오 파일 ${files.length}개 · 이제 「MP3 내려받기」와 「편집본 저장」은 이 폴더에 바로 저장됩니다.`;
+    info.className = 'folder show';
+    const fl = $('flist'); fl.innerHTML = '';
+    files.slice(0, 30).forEach(f => {
+      const r = document.createElement('div'); r.className = 'frow';
+      r.innerHTML = `<span class="fn"></span><span class="fs">${(f.size/1048576).toFixed(1)}MB</span><button class="ghost">편집</button>`;
+      r.querySelector('.fn').textContent = f.name;
+      r.querySelector('button').onclick = () => loadToEditor(f, f.name);
+      fl.appendChild(r);
+    });
+    if (files.length > 30){ const m=document.createElement('div'); m.className='fs'; m.style.color='var(--dim)'; m.style.fontSize='13px'; m.textContent=`최근 30개만 표시했습니다.`; fl.appendChild(m); }
+  }
+
+  // ---------- 편집기 ----------
+  let edCtx = null, edBuf = null, edName = '', undoStack = [];
+  let selS = 0, selE = 0, playPos = 0, edSrc = null, edStartAt = 0, edFrom = 0, edRaf = 0;
+  const wave = $('wave'), cv = $('waveCv');
+  const fmt2 = s => { s = Math.max(0, s); const m = Math.floor(s/60); return `${m}:${(s-m*60).toFixed(2).padStart(5,'0')}`; };
+
+  async function loadToEditor(blob, name){
+    edStop();
+    edCtx = edCtx || new AudioContext();
+    try{
+      edBuf = await edCtx.decodeAudioData(await blob.arrayBuffer());
+    }catch(e){ showMsg('이 파일은 열 수 없습니다: '+e.message); return; }
+    edName = name; undoStack = [];
+    $('edName').textContent = name;
+    $('edEmpty').hidden = true; $('edBody').hidden = false;
+    resetSel();
+    $('editor').scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  function resetSel(){
+    selS = 0; selE = edBuf.duration; playPos = 0;
+    $('edUndo').disabled = undoStack.length === 0;
+    drawWave(); updateSel();
+  }
+
+  function drawWave(){
+    if (!edBuf) return;
+    const dpr = devicePixelRatio || 1, W = cv.clientWidth * dpr, H = cv.clientHeight * dpr;
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.clearRect(0,0,W,H);
+    const chs = []; for (let c=0;c<Math.min(2,edBuf.numberOfChannels);c++) chs.push(edBuf.getChannelData(c));
+    const n = edBuf.length, per = n / W, mid = H/2;
+    g.fillStyle = '#3ddc97';
+    for (let x=0;x<W;x++){
+      const a = Math.floor(x*per), b = Math.min(n, Math.floor((x+1)*per));
+      let mn = 0, mx = 0;
+      const step = Math.max(1, Math.floor((b-a)/200));   // 긴 파일도 빠르게
+      for (const d of chs) for (let i=a;i<b;i+=step){ const v=d[i]; if(v<mn)mn=v; if(v>mx)mx=v; }
+      g.fillRect(x, mid - mx*mid*.95, 1, Math.max(1, (mx-mn)*mid*.95));
+    }
+  }
+
+  function updateSel(){
+    const D = edBuf.duration, pc = t => (t/D*100)+'%';
+    $('hS').style.left = pc(selS); $('hE').style.left = pc(selE);
+    $('shL').style.width = pc(selS); $('shR').style.width = (100 - selE/D*100)+'%';
+    $('ph').style.left = pc(playPos);
+    $('tS').textContent = fmt2(selS); $('tE').textContent = fmt2(selE);
+    $('tL').textContent = fmt2(selE - selS); $('tT').textContent = fmt2(D);
+  }
+
+  // 손잡이 드래그 / 파형 클릭
+  const timeAt = ev => { const r = wave.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - r.left)/r.width)) * edBuf.duration; };
+  const MIN = 0.05;
+  function dragHandle(which){
+    return ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const el = ev.currentTarget; el.setPointerCapture(ev.pointerId);
+      const move = e => {
+        const t = timeAt(e);
+        if (which==='s') selS = Math.min(t, selE - MIN); else selE = Math.max(t, selS + MIN);
+        if (playPos < selS || playPos > selE) playPos = which==='s' ? selS : Math.min(playPos, selE);
+        updateSel();
+      };
+      const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); if (edSrc) edPlay(); };
+      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+    };
+  }
+  $('hS').addEventListener('pointerdown', dragHandle('s'));
+  $('hE').addEventListener('pointerdown', dragHandle('e'));
+  wave.addEventListener('pointerdown', ev => {
+    if (!edBuf) return;
+    playPos = Math.max(selS, Math.min(selE, timeAt(ev)));
+    updateSel(); edPlay();
+  });
+
+  function edStop(){
+    if (edSrc){ edSrc.onended = null; try{ edSrc.stop(); }catch{} edSrc = null; }
+    cancelAnimationFrame(edRaf);
+    $('edPlay').textContent = '▶ 구간 재생';
+  }
+  function edPlay(){
+    edStop();
+    if (playPos >= selE - 0.01) playPos = selS;
+    edSrc = edCtx.createBufferSource(); edSrc.buffer = edBuf; edSrc.connect(edCtx.destination);
+    edFrom = playPos; edStartAt = edCtx.currentTime;
+    edSrc.start(0, playPos, selE - playPos);
+    edSrc.onended = () => { edStop(); playPos = selS; updateSel(); };
+    $('edPlay').textContent = '■ 정지';
+    const tick = () => { playPos = Math.min(selE, edFrom + edCtx.currentTime - edStartAt); updateSel(); edRaf = requestAnimationFrame(tick); };
+    edRaf = requestAnimationFrame(tick);
+  }
+  $('edPlay').onclick = () => { if (!edBuf) return; edSrc ? edStop() : (edCtx.resume(), edPlay()); };
+
+  $('edCut').onclick = () => {
+    if (!edBuf) return;
+    const sr = edBuf.sampleRate, a = Math.floor(selS*sr), b = Math.min(edBuf.length, Math.ceil(selE*sr));
+    if (a === 0 && b === edBuf.length){ showMsg('잘라낼 앞뒤 구간이 없습니다. 노란 손잡이를 안쪽으로 옮겨 주세요.', 'info'); return; }
+    edStop();
+    const nb = edCtx.createBuffer(edBuf.numberOfChannels, b - a, sr);
+    for (let c=0;c<edBuf.numberOfChannels;c++) nb.copyToChannel(edBuf.getChannelData(c).subarray(a, b), c);
+    undoStack.push(edBuf); if (undoStack.length > 30) undoStack.shift();
+    edBuf = nb; resetSel(); hideMsg();
+  };
+
+  $('edUndo').onclick = () => {
+    if (!undoStack.length) return;
+    edStop(); edBuf = undoStack.pop(); resetSel();
+  };
+
+  $('edSave').onclick = async () => {
+    if (!edBuf) return;
+    const btn = $('edSave'); btn.disabled = true; btn.textContent = 'MP3로 변환 중…';
+    const kbps = +$('bitrate').value;
+    const blob = await encodeMp3(edBuf, kbps);
+    const name = edName.replace(/\.[^.]+$/, '') .replace(/_편집\d*$/, '') + '_편집.mp3';
+    addItem(blob, name, edBuf.duration*1000, kbps, edBuf.numberOfChannels>1?2:1);
+    await saveBlob(blob, name);
+    btn.disabled = false; btn.textContent = '편집본 MP3로 저장';
+  };
+
+  $('edOpen').onclick = () => $('edFile').click();
+  $('edFile').onchange = e => { const f = e.target.files[0]; if (f) loadToEditor(f, f.name); e.target.value=''; };
+  $('folderBtn').onclick = openFolder;
+  window.addEventListener('resize', () => { if (edBuf){ drawWave(); updateSel(); } });
 
   recBtn.onclick = () => recording ? stop() : start();
   pauseBtn.onclick = togglePause;
