@@ -3,187 +3,279 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PC 사운드 MP3 레코더</title>
+<title>사운드 레코더</title>
 <style>
-  :root{
-    --bg:#0e0f12; --panel:#17191e; --line:#2a2d35; --text:#e9eaee; --dim:#8b8f9a;
-    --accent:#ff4d4d; --ok:#3ddc97; --warn:#ffb547;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,"Segoe UI","Pretendard","Malgun Gothic",sans-serif;
-       min-height:100vh;display:flex;justify-content:center;padding:32px 16px}
-  .app{width:100%;max-width:560px}
-  h1{font-size:20px;font-weight:600;letter-spacing:-.2px}
-  .sub{color:var(--dim);font-size:14px;margin-top:4px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;margin-top:20px}
+:root{
+  --bg:#0b0b0d; --bg2:#131316; --bg3:#1c1c21; --bg4:#26262c; --line:#2a2a31;
+  --text:#f3f3f6; --dim:#8d8d96; --dim2:#5d5d66;
+  --red:#ff453a; --blue:#0a84ff; --yellow:#ffd60a; --green:#30d158;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+     -webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled{opacity:.32;cursor:default}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.i.f{fill:currentColor;stroke:none}
 
-  .timer{font:300 56px/1 ui-monospace,"SF Mono",Consolas,monospace;text-align:center;letter-spacing:2px;font-variant-numeric:tabular-nums}
-  .state{text-align:center;color:var(--dim);font-size:14px;margin-top:8px;min-height:21px}
-  .state.rec{color:var(--accent)} .state.rec::before{content:"● ";animation:blink 1s infinite}
-  @keyframes blink{50%{opacity:.2}}
+/* 상단 */
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--line);
+     position:sticky;top:0;z-index:20;background:rgba(11,11,13,.86);backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;letter-spacing:-.2px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 12px rgba(255,69,58,.6)}
+.top-r{display:flex;gap:8px}
+.tbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:var(--bg3);font-size:14px;transition:background .15s}
+.tbtn:hover:not(:disabled){background:var(--bg4)}
+.tbtn.on{background:#fff;color:#111}
+.pbtn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;background:var(--blue);color:#fff;font-weight:600;font-size:14px}
+.pbtn:hover:not(:disabled){filter:brightness(1.1)}
 
-  .meters{margin-top:20px;display:grid;gap:6px}
-  .meter{display:grid;grid-template-columns:16px 1fr;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
-  .bar{height:8px;background:#22252c;border-radius:4px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ok) 0 65%,var(--warn) 65% 85%,var(--accent) 85%);
-         background-size:var(--full,100%) 100%;transition:width .05s linear}
+.body{display:grid;grid-template-columns:1fr;min-height:calc(100vh - 61px)}
+body.pro .body{grid-template-columns:1fr 330px}
+.main{min-width:0;padding:22px;display:grid;gap:18px;align-content:start}
 
-  .btns{display:flex;gap:10px;margin-top:24px}
-  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:14px 18px;min-height:48px}
-  .primary{flex:1;background:var(--accent);color:#fff;font-weight:600}
-  .primary.stop{background:#fff;color:#111}
-  .ghost{background:#22252c;color:var(--text)}
-  button:disabled{opacity:.4;cursor:default}
+/* 녹음 영역 */
+.hero{display:flex;align-items:center;justify-content:center;gap:26px;padding:22px;background:var(--bg2);border-radius:20px}
+.rec{width:74px;height:74px;border-radius:50%;border:3px solid #e9e9ee;display:grid;place-items:center;flex:none;transition:transform .15s var(--ease)}
+.rec:active{transform:scale(.94)}
+.rec span{width:56px;height:56px;border-radius:50%;background:var(--red);transition:all .2s var(--ease)}
+.rec.on span{width:28px;height:28px;border-radius:7px}
+.hero-info{display:grid;gap:7px;min-width:220px}
+.clock{font:300 40px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:1px;color:var(--dim2)}
+.clock.on{color:var(--text)}
+.meter{height:5px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:3px;background:var(--green);transition:width .06s linear}
+.meter i.hot{background:var(--yellow)} .meter i.clip{background:var(--red)}
+.cap{font-size:13px;color:var(--dim)}
+.cap b{color:var(--text);font-weight:500}
+.rpause{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--bg3);font-size:14px}
 
-  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-  label{font-size:13px;color:var(--dim);display:grid;gap:6px}
-  select,input[type=text]{font:inherit;font-size:16px;background:#22252c;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-  .full{grid-column:1/-1}
+/* 편집 영역 */
+.editor{background:var(--bg2);border-radius:20px;padding:10px 0 12px;min-width:0}
+.bar{display:flex;align-items:center;gap:4px;padding:4px 12px 10px;flex-wrap:wrap}
+.bar .sep{width:1px;height:22px;background:var(--line);margin:0 6px}
+.bar .grow{flex:1}
+.ib{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 9px;border-radius:9px;font-size:14px;color:#dcdce2;transition:background .12s}
+.ib:hover:not(:disabled){background:var(--bg4)}
+.ib.on{background:rgba(10,132,255,.2);color:#6cb4ff}
+.ib.play{width:40px;justify-content:center;padding:0;background:#fff;color:#111;border-radius:50%;height:40px}
+.ib.play:hover:not(:disabled){background:#e6e6ea}
+.time{font:14px ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--dim);padding:0 10px;white-space:nowrap}
+.time b{color:var(--text);font-weight:500}
+.probar{display:none;border-top:1px solid var(--line);padding-top:10px}
+body.pro .probar{display:flex}
+.lbl{font-size:12px;color:var(--dim2);margin:0 4px 0 2px}
 
-  .help{font-size:14px;color:var(--dim)}
-  .help b{color:var(--text);font-weight:600}
-  .help ol{padding-left:20px;margin-top:8px;display:grid;gap:4px}
-  .msg{margin-top:16px;font-size:14px;padding:12px 14px;border-radius:10px;display:none}
-  .msg.show{display:block}
-  .msg.err{background:rgba(255,77,77,.12);color:#ff9a9a}
-  .msg.info{background:rgba(61,220,151,.1);color:#8ff0c4}
+.tl{display:grid;grid-template-columns:1fr;border-top:1px solid var(--line)}
+body.pro .tl{grid-template-columns:168px 1fr}
+.heads{overflow:hidden;border-right:1px solid var(--line);display:none}
+body.pro .heads{display:block}
+.hd-ruler{height:30px;border-bottom:1px solid var(--line)}
+.hd{height:92px;padding:10px 10px 8px 12px;border-bottom:1px solid #1f1f24;display:grid;gap:6px;align-content:start;cursor:pointer;position:relative}
+.hd.act{background:rgba(255,255,255,.04)}
+.hd.act::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--c)}
+.hd .nm{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.hd .nm i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.hd .nm small{font-weight:400;color:var(--dim2);font-size:11px}
+.hd .ctl{display:flex;gap:5px;align-items:center}
+.hd .ms{width:26px;height:22px;border-radius:5px;background:var(--bg4);font-size:11px;font-weight:700;color:var(--dim)}
+.hd .ms.m.on{background:#5e5ce6;color:#fff} .hd .ms.s.on{background:var(--yellow);color:#111}
+.hd .x{margin-left:auto;color:var(--dim2);font-size:16px;width:22px;height:22px;border-radius:5px}
+.hd .x:hover{background:var(--bg4);color:var(--text)}
+.hd input[type=range]{width:100%}
+.lanes{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#3a3a42 transparent}
+.spacer{position:relative}
+#cv{position:sticky;left:0;display:block;touch-action:none}
+.empty{position:absolute;left:0;right:0;top:30px;bottom:12px;display:grid;place-items:center;color:var(--dim);font-size:15px;pointer-events:none}
+.empty a{color:#6cb4ff;pointer-events:auto;cursor:pointer;text-decoration:none}
+.hint{font-size:12px;color:var(--dim2);padding:10px 16px 0;display:flex;gap:14px;flex-wrap:wrap}
+.hint kbd{font:11px ui-monospace,Menlo,Consolas,monospace;background:var(--bg4);color:var(--dim);padding:1px 5px;border-radius:4px;margin-right:4px}
 
-  .list{display:grid;gap:12px}
-  .item{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
-  .item .top{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-  .item .name{font-weight:600;word-break:break-all}
-  .item .meta{color:var(--dim);white-space:nowrap}
-  .item audio{width:100%;height:40px}
-  .item .row{display:flex;gap:8px}
-  .item .row button{flex:1;padding:10px;min-height:42px;font-size:14px}
-  .dl{background:var(--ok);color:#06281a;font-weight:600}
-  .empty{color:var(--dim);font-size:14px;text-align:center;padding:8px}
-  h2{font-size:15px;font-weight:600}
-  .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-  .head button{padding:10px 14px;min-height:42px;font-size:14px}
-  .folder{font-size:13px;color:var(--dim);margin-bottom:12px;display:none}
-  .folder.show{display:block}
-  .flist{display:grid;gap:6px;margin-bottom:14px}
-  .frow{display:flex;align-items:center;gap:8px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-  .frow .fn{flex:1;word-break:break-all}
-  .frow .fs{color:var(--dim);font-size:12px;white-space:nowrap}
-  .frow button{padding:6px 12px;min-height:34px;font-size:13px}
+/* 옵션 패널 */
+.panel{display:none;border-left:1px solid var(--line);background:var(--bg2);padding:8px 0 40px;overflow-y:auto;max-height:calc(100vh - 61px);position:sticky;top:61px}
+body.pro .panel{display:block}
+.sec{padding:16px 20px;border-bottom:1px solid var(--line);display:grid;gap:12px}
+.sec h3{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.4px}
+.row{display:grid;gap:6px;font-size:13px;color:var(--dim)}
+.row .v{display:flex;justify-content:space-between}
+.row .v b{color:var(--text);font-weight:500;font-variant-numeric:tabular-nums}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg4);border-radius:9px;padding:2px}
+.seg button{padding:7px 4px;border-radius:7px;font-size:13px;color:var(--dim)}
+.seg button.on{background:#3a3a42;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+select,input[type=text]{font:inherit;font-size:14px;background:var(--bg4);color:var(--text);border:1px solid transparent;border-radius:9px;padding:8px 10px;width:100%;outline:none}
+select:focus,input[type=text]:focus{border-color:var(--blue)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;background:var(--bg4);border-radius:2px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--blue)}
+.sbtn{padding:9px 12px;border-radius:9px;background:var(--bg4);font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.sbtn:hover:not(:disabled){background:#33333a}
+.sbtn.blue{background:var(--blue);color:#fff;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{font-size:12px;color:var(--dim2);line-height:1.5}
+.insp-empty{font-size:13px;color:var(--dim2)}
+.flist{display:grid;gap:4px;max-height:260px;overflow-y:auto}
+.frow{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 8px;border-radius:8px;background:var(--bg3)}
+.frow span{flex:1;word-break:break-all}
+.frow small{color:var(--dim2);white-space:nowrap}
+.frow button{width:26px;height:26px;border-radius:6px;background:var(--bg4);font-size:16px;line-height:1}
 
-  /* 편집기 */
-  .ed-empty{color:var(--dim);font-size:14px;display:grid;gap:12px;justify-items:start}
-  .ed-name{font-size:14px;font-weight:600;word-break:break-all;margin-bottom:12px}
-  .wave{position:relative;height:120px;background:#101216;border:1px solid var(--line);border-radius:10px;overflow:hidden;
-        touch-action:none;user-select:none;cursor:pointer}
-  .wave canvas{position:absolute;inset:0;width:100%;height:100%}
-  .shade{position:absolute;top:0;bottom:0;background:rgba(0,0,0,.62);pointer-events:none}
-  .shade.l{left:0} .shade.r{right:0}
-  .handle{position:absolute;top:0;bottom:0;width:22px;margin-left:-11px;cursor:ew-resize;z-index:2}
-  .handle::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--warn)}
-  .handle::after{content:"";position:absolute;left:3px;top:50%;width:16px;height:30px;margin-top:-15px;border-radius:5px;background:var(--warn)}
-  .playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;z-index:1}
-  .ed-times{display:flex;justify-content:space-between;gap:8px;font:13px ui-monospace,Consolas,monospace;color:var(--dim);margin-top:8px;flex-wrap:wrap}
-  .ed-times b{color:var(--text);font-weight:500}
-  .ed-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
-  .ed-btns button{padding:12px 8px;font-size:15px}
-  .cut{background:var(--warn);color:#2a1a00;font-weight:600}
-  .save{width:100%;margin-top:8px}
-  .tip{font-size:13px;color:var(--dim);margin-top:10px}
+/* 알림 / 진행 */
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;background:rgba(40,40,46,.96);backdrop-filter:blur(12px);
+       padding:11px 18px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:all .2s var(--ease);pointer-events:none;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;z-index:60;backdrop-filter:blur(4px)}
+.modal.show{display:grid}
+.modal .box{background:var(--bg3);border-radius:16px;padding:22px 24px;width:min(360px,90vw);display:grid;gap:12px}
+.modal .prog{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.modal .prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .15s}
+.modal small{color:var(--dim)}
+.drop{position:fixed;inset:10px;border:2px dashed var(--blue);border-radius:20px;background:rgba(10,132,255,.08);display:none;place-items:center;
+      font-size:17px;color:#9ccbff;z-index:40;pointer-events:none}
+.drop.show{display:grid}
+
+@media (max-width:980px){
+  body.pro .body{grid-template-columns:1fr}
+  .panel{position:static;max-height:none;border-left:0;border-top:1px solid var(--line)}
+  .hero{flex-wrap:wrap}
+  .ib .t{display:none}
+}
 </style>
 </head>
 <body>
-<div class="app">
-  <h1>PC 사운드 MP3 레코더</h1>
-  <p class="sub">PC에서 재생되는 소리(유튜브, 음악, 영상 등)를 녹음해 MP3로 저장합니다. 모든 처리는 이 브라우저 안에서만 이루어집니다.</p>
-
-  <div class="card">
-    <div class="timer" id="timer">00:00:00</div>
-    <div class="state" id="state">대기 중</div>
-
-    <div class="meters">
-      <div class="meter"><span>L</span><div class="bar"><i id="mL"></i></div></div>
-      <div class="meter"><span>R</span><div class="bar"><i id="mR"></i></div></div>
-    </div>
-
-    <div class="btns">
-      <button class="primary" id="recBtn">녹음 시작</button>
-      <button class="ghost" id="pauseBtn" disabled>일시정지</button>
-    </div>
-
-    <div class="opts">
-      <label>음질 (비트레이트)
-        <select id="bitrate">
-          <option value="128">128 kbps · 작은 용량</option>
-          <option value="192" selected>192 kbps · 권장</option>
-          <option value="256">256 kbps</option>
-          <option value="320">320 kbps · 최고 음질</option>
-        </select>
-      </label>
-      <label>채널
-        <select id="channels">
-          <option value="2" selected>스테레오</option>
-          <option value="1">모노</option>
-        </select>
-      </label>
-      <label class="full">파일 이름 (비워 두면 날짜·시간으로 저장)
-        <input type="text" id="fname" placeholder="예: 회의녹음">
-      </label>
-    </div>
-
-    <div class="msg" id="msg"></div>
+<header class="top">
+  <div class="brand"><span class="dot"></span>사운드 레코더</div>
+  <div class="top-r">
+    <button class="tbtn" id="optBtn" title="전문 편집 기능 열기/닫기"><i data-i="sliders"></i><span>옵션</span></button>
+    <button class="pbtn" id="exportBtn" title="MP3로 저장 (Ctrl+E)"><i data-i="export"></i>저장</button>
   </div>
+</header>
 
-  <div class="card help">
-    <b>사용 방법</b>
-    <ol>
-      <li><b>녹음 시작</b>을 누르면 공유 창이 뜹니다.</li>
-      <li><b>전체 화면</b> 탭에서 화면을 고르고 아래쪽 <b>「시스템 오디오도 공유」</b>를 켜세요. (특정 탭 소리만 녹음하려면 <b>Chrome 탭</b>을 고르고 「탭 오디오도 공유」를 켜면 됩니다.)</li>
-      <li><b>공유</b>를 누르면 녹음이 시작됩니다. 화면 영상은 저장하지 않고 소리만 녹음합니다.</li>
-      <li><b>녹음 정지</b>를 누르면 아래 목록에 MP3가 생깁니다. 들어 보고 내려받으세요.</li>
-    </ol>
-    <p style="margin-top:10px">PC 크롬 또는 엣지에서 써 주세요. 윈도우는 전체 화면 시스템 오디오를 지원하고, 맥은 OS·브라우저 버전에 따라 탭 오디오만 가능할 수 있습니다. 녹음 중 PC 볼륨을 낮춰도 녹음 크기에는 영향이 없습니다.</p>
-  </div>
-
-  <div class="card">
-    <div class="head">
-      <h2>녹음 목록</h2>
-      <button class="ghost" id="folderBtn">📂 다운로드 폴더 열기</button>
-    </div>
-    <div class="folder" id="folderInfo"></div>
-    <div class="flist" id="flist"></div>
-    <div class="list" id="list"><div class="empty">아직 녹음한 파일이 없습니다.</div></div>
-  </div>
-
-  <div class="card" id="editor">
-    <h2 style="margin-bottom:12px">녹음 파일 편집</h2>
-    <div class="ed-empty" id="edEmpty">
-      <span>목록에서 <b>편집</b>을 누르거나, PC에 있는 오디오 파일을 불러오세요.</span>
-      <button class="ghost" id="edOpen">파일 불러오기</button>
-      <input type="file" id="edFile" accept="audio/*,.mp3" hidden>
-    </div>
-    <div id="edBody" hidden>
-      <div class="ed-name" id="edName"></div>
-      <div class="wave" id="wave">
-        <canvas id="waveCv"></canvas>
-        <div class="shade l" id="shL"></div><div class="shade r" id="shR"></div>
-        <div class="playhead" id="ph"></div>
-        <div class="handle" id="hS" title="시작 위치"></div>
-        <div class="handle" id="hE" title="끝 위치"></div>
+<div class="body">
+  <main class="main">
+    <section class="hero">
+      <button class="rec" id="recBtn" title="녹음 시작/정지 (R)"><span></span></button>
+      <div class="hero-info">
+        <div class="clock" id="clock">00:00.0</div>
+        <div class="meter"><i id="mL"></i></div>
+        <div class="meter"><i id="mR"></i></div>
+        <div class="cap" id="cap"></div>
       </div>
-      <div class="ed-times">
-        <span>시작 <b id="tS">0:00.00</b></span>
-        <span>끝 <b id="tE">0:00.00</b></span>
-        <span>남는 길이 <b id="tL">0:00.00</b> / <span id="tT">0:00.00</span></span>
+      <button class="rpause" id="rPause" hidden><i data-i="pause" data-f="1"></i><span>일시정지</span></button>
+    </section>
+
+    <section class="editor">
+      <div class="bar">
+        <button class="ib" id="bStart" title="처음으로 (Home)"><i data-i="start"></i></button>
+        <button class="ib play" id="bPlay" title="재생/정지 (Space)"><i data-i="play" data-f="1"></i></button>
+        <span class="time"><b id="tNow">0:00.0</b> / <span id="tAll">0:00.0</span></span>
+        <span class="sep"></span>
+        <button class="ib" id="bSplit" title="재생 헤드 위치에서 나누기 (S)"><i data-i="blade"></i><span class="t">분할</span></button>
+        <button class="ib" id="bDel" title="선택한 클립·구간 삭제 (Delete)"><i data-i="trash"></i><span class="t">삭제</span></button>
+        <span class="sep"></span>
+        <button class="ib" id="bUndo" title="실행 취소 (Ctrl+Z)"><i data-i="undo"></i></button>
+        <button class="ib" id="bRedo" title="다시 실행 (Ctrl+Shift+Z)"><i data-i="redo"></i></button>
+        <span class="grow"></span>
+        <button class="ib" id="bZo" title="축소 (−)"><i data-i="zout"></i></button>
+        <button class="ib" id="bZi" title="확대 (+)"><i data-i="zin"></i></button>
+        <button class="ib" id="bFit" title="전체 보기 (F)"><i data-i="fit"></i></button>
       </div>
-      <div class="ed-btns">
-        <button class="ghost" id="edPlay">▶ 구간 재생</button>
-        <button class="cut" id="edCut">✂ 자르기</button>
-        <button class="ghost" id="edUndo" disabled>↶ Undo</button>
+      <div class="bar probar">
+        <button class="ib" id="pCopy" title="복사 (Ctrl+C)"><i data-i="copy"></i><span class="t">복사</span></button>
+        <button class="ib" id="pCut" title="잘라내기 (Ctrl+X)"><i data-i="scissors"></i><span class="t">잘라내기</span></button>
+        <button class="ib" id="pPaste" title="재생 헤드 위치에 붙여넣기 (Ctrl+V)"><i data-i="paste"></i><span class="t">붙여넣기</span></button>
+        <button class="ib" id="pDup" title="바로 뒤에 복제 (Ctrl+D)"><i data-i="dup"></i><span class="t">복제</span></button>
+        <span class="sep"></span>
+        <button class="ib" id="pMerge" title="선택한 클립을 하나로 병합 (Ctrl+J)"><i data-i="merge"></i><span class="t">병합</span></button>
+        <span class="sep"></span>
+        <button class="ib" id="pFin" title="페이드 인 켜기/끄기"><i data-i="fin"></i><span class="t">페이드 인</span></button>
+        <button class="ib" id="pFout" title="페이드 아웃 켜기/끄기"><i data-i="fout"></i><span class="t">페이드 아웃</span></button>
+        <button class="ib" id="pX" title="이웃한 두 클립을 크로스페이드"><i data-i="xfade"></i><span class="t">크로스페이드</span></button>
+        <span class="sep"></span>
+        <button class="ib" id="pNorm" title="최대 음량을 -1 dB에 맞추기"><i data-i="norm"></i><span class="t">정규화</span></button>
+        <button class="ib" id="pSil" title="무음 구간 자동 제거"><i data-i="silence"></i><span class="t">무음 제거</span></button>
+        <span class="sep"></span>
+        <button class="ib" id="pSnap" title="스냅 (N)"><i data-i="magnet"></i><span class="t">스냅</span></button>
+        <button class="ib" id="pTrack" title="트랙 추가"><i data-i="plus"></i><span class="t">트랙</span></button>
       </div>
-      <button class="primary save" id="edSave">편집본 MP3로 저장</button>
-      <p class="tip">노란 손잡이를 끌어 남길 구간의 시작과 끝을 정한 뒤 <b>자르기</b>를 누르면 앞뒤가 잘려 나갑니다. 파형을 누르면 그 위치부터 재생합니다.</p>
+      <div class="tl">
+        <div class="heads" id="heads"></div>
+        <div class="lanes" id="lanes">
+          <div class="spacer" id="spacer"><canvas id="cv"></canvas></div>
+          <div class="empty" id="empty"><span>녹음하거나 파일을 끌어다 놓으세요 · <a id="emptyOpen">파일 열기</a></span></div>
+        </div>
+      </div>
+      <div class="hint">
+        <span><kbd>Space</kbd>재생</span><span><kbd>S</kbd>분할</span><span><kbd>Del</kbd>삭제</span>
+        <span><kbd>Ctrl+Z</kbd>되돌리기</span><span><kbd>Ctrl+휠</kbd>확대</span><span>눈금자를 끌면 구간 선택</span>
+      </div>
+    </section>
+  </main>
+
+  <aside class="panel" id="panel">
+    <div class="sec">
+      <h3>녹음</h3>
+      <div class="row">입력 소스
+        <div class="seg" id="srcSeg">
+          <button data-v="sys">PC 소리</button><button data-v="mic">마이크</button><button data-v="both">PC+마이크</button>
+        </div>
+      </div>
+      <div class="row">녹음할 트랙 <select id="recTrack"></select></div>
+      <div class="note" id="srInfo"></div>
     </div>
-  </div>
+
+    <div class="sec" id="insp">
+      <h3>선택한 클립</h3>
+      <div class="insp-empty" id="inspEmpty">클립을 누르면 볼륨과 페이드를 조절할 수 있습니다. Shift+클릭으로 여러 개를 고릅니다.</div>
+      <div id="inspBody" hidden style="display:grid;gap:12px">
+        <input type="text" id="cName" placeholder="클립 이름">
+        <div class="row"><div class="v">볼륨 <b id="cGainV">0.0 dB</b></div><input type="range" id="cGain" min="-24" max="12" step="0.5"></div>
+        <div class="row"><div class="v">페이드 인 <b id="cFiV">0.00초</b></div><input type="range" id="cFi" min="0" max="1" step="0.001"></div>
+        <div class="row"><div class="v">페이드 아웃 <b id="cFoV">0.00초</b></div><input type="range" id="cFo" min="0" max="1" step="0.001"></div>
+        <div class="note" id="cInfo"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>무음 제거</h3>
+      <div class="row"><div class="v">무음 기준 <b id="thrV"></b></div><input type="range" id="thr" min="-70" max="-20" step="1"></div>
+      <div class="row"><div class="v">이보다 긴 무음만 <b id="minV"></b></div><input type="range" id="minSil" min="0.1" max="3" step="0.1"></div>
+      <button class="sbtn" id="silBtn">선택한 클립(없으면 전체)에서 무음 제거</button>
+    </div>
+
+    <div class="sec">
+      <h3>파일</h3>
+      <div class="two">
+        <button class="sbtn" id="addFile"><i data-i="fileadd"></i>파일 추가</button>
+        <button class="sbtn" id="folderBtn"><i data-i="folder"></i>다운로드 폴더</button>
+      </div>
+      <div class="note" id="folderInfo">폴더를 연결하면 그 안의 오디오를 바로 추가하고, 저장도 그 폴더에 합니다.</div>
+      <div class="flist" id="flist"></div>
+    </div>
+
+    <div class="sec">
+      <h3>저장(내보내기)</h3>
+      <div class="row">형식 <div class="seg" id="fmtSeg"><button data-v="mp3">MP3</button><button data-v="wav">WAV</button></div></div>
+      <div class="row" id="kbpsRow">음질
+        <select id="kbps"><option value="128">128 kbps · 작은 용량</option><option value="192">192 kbps · 권장</option><option value="256">256 kbps</option><option value="320">320 kbps · 최고 음질</option></select>
+      </div>
+      <div class="row">채널 <div class="seg" id="chSeg"><button data-v="2">스테레오</button><button data-v="1">모노</button></div></div>
+      <div class="row">범위 <div class="seg" id="scopeSeg"><button data-v="all">전체</button><button data-v="range">선택 구간</button></div></div>
+      <label class="chk"><input type="checkbox" id="normChk">최대 음량 맞추기 (-1 dB)</label>
+      <div class="row">파일 이름 <input type="text" id="fname" placeholder="비워 두면 '사운드_날짜시간'"></div>
+      <button class="sbtn blue" id="exportBtn2">저장하기</button>
+    </div>
+  </aside>
 </div>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box"><b id="mTitle"></b><div class="prog"><i id="mBar"></i></div><small id="mSub"></small></div></div>
+<div class="drop" id="drop">놓으면 타임라인에 추가됩니다</div>
+<input type="file" id="fileIn" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" multiple hidden>
 
 <!-- MP3 인코더 (lamejs 1.2.1, LGPL) — 워커 안에서 실행 -->
 <script type="text/plain" id="lamejs-src">function lamejs(){function X(c){return new Int32Array(c)}function K(c){return new Float32Array(c)}function ca(c){if(1==c.length)return K(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(ca(c));return n}function Ia(c){if(1==c.length)return X(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(Ia(c));return n}function dc(c){if(1==c.length)return new Int16Array(c[0]);var k=c[0];c=c.slice(1);for(var n=[],u=0;u<k;u++)n.push(dc(c));return n}function Ob(c){if(1==c.length)return Array(c[0]);
@@ -497,401 +589,1014 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
-  const recBtn = $('recBtn'), pauseBtn = $('pauseBtn');
+'use strict';
+const $ = id => document.getElementById(id);
+const RULER = 30, LANE_H = 92, EDGE = 7, MIN = 0.05, SNAP_PX = 8, HIST = 100;
+const COLORS = ['#0a84ff', '#bf5af2', '#ff9f0a', '#30d158'];
+const dbToLin = d => Math.pow(10, d / 20), linToDb = g => 20 * Math.log10(Math.max(g, 1e-6));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let uid = 0; const nid = p => p + (++uid).toString(36) + Math.random().toString(36).slice(2, 6);
 
-  // ---------- 인코딩 워커 ----------
-  const workerSrc = $('lamejs-src').textContent + `
-    let enc = null, chunks = [], ch = 2;
-    const BLOCK = 1152;
-    function toI16(f){ const o = new Int16Array(f.length);
-      for (let i=0;i<f.length;i++){ let s = Math.max(-1, Math.min(1, f[i])); o[i] = s<0 ? s*0x8000 : s*0x7FFF; } return o; }
-    onmessage = e => {
-      const d = e.data;
-      if (d.type === 'init'){ ch = d.channels; enc = new lamejs.Mp3Encoder(ch, d.sampleRate, d.kbps); chunks = []; }
-      else if (d.type === 'data'){
-        const L = toI16(d.l), R = ch === 2 ? toI16(d.r) : null;
-        for (let i=0;i<L.length;i+=BLOCK){
-          const buf = ch === 2 ? enc.encodeBuffer(L.subarray(i,i+BLOCK), R.subarray(i,i+BLOCK))
-                               : enc.encodeBuffer(L.subarray(i,i+BLOCK));
-          if (buf.length) chunks.push(buf);
-        }
-      }
-      else if (d.type === 'finish'){
-        const end = enc.flush(); if (end.length) chunks.push(end);
-        postMessage({ type:'done', blob: new Blob(chunks, {type:'audio/mpeg'}) });
-        chunks = []; enc = null;
-      }
-    };`;
-  const workerURL = URL.createObjectURL(new Blob([workerSrc], {type:'text/javascript'}));
+// ---------- 아이콘 ----------
+const ICON = {
+  play:'M7 4.5l12.5 7.5L7 19.5z', pause:'M6.5 4.5h3.5v15H6.5zM14 4.5h3.5v15H14z',
+  start:'M6 5v14M18 6l-9 6 9 6z', blade:'M12 3v18M8 7l-4 5 4 5M16 7l4 5-4 5',
+  trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
+  redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3', zin:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6M11 8v6',
+  zout:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6', fit:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  sliders:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', export:'M12 15V3M7 8l5-5 5 5M5 14v6h14v-6',
+  copy:'M9 9h11v11H9zM5 15H4V4h11v1', scissors:'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.1 7.9L20 20M8.1 16.1L20 4',
+  paste:'M9 3h6v4H9zM7 5H5v16h14V5h-2', dup:'M4 8h11v11H4zM9 4h11v11', merge:'M6 3v6l6 5 6-5V3M12 14v7',
+  fin:'M3 19L11 5h10', fout:'M3 5h10l8 14', xfade:'M3 19L21 5M3 5l18 14', norm:'M3 12h3l2-6 3 12 3-9 2 3h5',
+  silence:'M3 12h4M17 12h4M9 7v10M15 7v10', magnet:'M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4',
+  plus:'M12 5v14M5 12h14', folder:'M3 6h6l2 2h10v11H3z', fileadd:'M6 3h8l4 4v14H6zM12 11v6M9 14h6'
+};
+const svg = (n, fill) => `<svg class="i${fill ? ' f' : ''}" viewBox="0 0 24 24"><path d="${ICON[n]}"/></svg>`;
+document.querySelectorAll('i[data-i]').forEach(el => el.outerHTML = svg(el.dataset.i, el.dataset.f));
 
-  // ---------- 오디오 캡처 워크릿 ----------
-  const workletSrc = `
-    class Tap extends AudioWorkletProcessor {
-      constructor(){ super(); this.on = true; this.port.onmessage = e => this.on = e.data.on; }
-      process(inputs){
-        const inp = inputs[0];
-        if (inp && inp.length){
-          const l = inp[0], r = inp[1] || inp[0];
-          let pl = 0, pr = 0;
-          for (let i=0;i<l.length;i++){ const a=Math.abs(l[i]), b=Math.abs(r[i]); if(a>pl)pl=a; if(b>pr)pr=b; }
-          this.port.postMessage({ l: this.on ? l.slice(0) : null, r: this.on ? r.slice(0) : null, pl, pr });
-        }
-        return true;
-      }
-    }
-    registerProcessor('tap', Tap);`;
-  const workletURL = URL.createObjectURL(new Blob([workletSrc], {type:'text/javascript'}));
+// ---------- 설정 저장 ----------
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('sndrec.' + k); return v == null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem('sndrec.' + k, JSON.stringify(v)); }catch{} }
+};
+const opt = Object.assign({ source:'sys', format:'mp3', kbps:192, ch:2, scope:'all', norm:false, thr:-45, minSil:0.4, name:'' }, store.get('opt', {}));
+const saveOpt = () => store.set('opt', opt);
 
-  // ---------- 상태 ----------
-  let stream = null, ctx = null, node = null, src = null, worker = null;
-  let recording = false, paused = false;
-  let elapsed = 0, lastTick = 0, raf = 0;
-  let bufL = [], bufR = [], bufLen = 0, channels = 2;
-  let peakL = 0, peakR = 0;
+// ---------- 상태 ----------
+const S = {
+  sources: new Map(),       // id → { id, name, buffer, peaks }
+  tracks: [{ id:'t1', name:'메인 트랙', mute:false, solo:false, vol:1, magnetic:true }],
+  clips: [],                // { id, src, track, start, in, dur, gain, fi, fo, xf, name }
+  sel: new Set(), range: null, playhead: 0, zoom: 40, snap: store.get('snap', true),
+  active: 't1', pro: store.get('pro', false)
+};
+const H = { undo: [], redo: [] };
+let dirty = false, clipboard = null, recN = 0, mergeN = 0;
 
-  function showMsg(text, kind='err'){ const m=$('msg'); m.textContent=text; m.className='msg show '+kind; }
-  function hideMsg(){ $('msg').className='msg'; }
-  const fmt = ms => { const s=Math.floor(ms/1000); return [s/3600|0,(s%3600)/60|0,s%60].map(n=>String(n).padStart(2,'0')).join(':'); };
+const track = id => S.tracks.find(t => t.id === id);
+const selClips = () => S.clips.filter(c => S.sel.has(c.id));
+const endOf = c => c.start + c.dur;
+const totalDur = () => S.clips.reduce((m, c) => Math.max(m, endOf(c)), 0);
+const trackClips = id => S.clips.filter(c => c.track === id).sort((a, b) => a.start - b.start);
+const trackEnd = id => trackClips(id).reduce((m, c) => Math.max(m, endOf(c)), 0);
+const anySolo = () => S.tracks.some(t => t.solo);
+const trackLevel = t => t.mute ? 0 : (anySolo() && !t.solo ? 0 : t.vol);
+const env = (c, u) => c.gain * (c.fi > 0 ? clamp(u / c.fi, 0, 1) : 1) * (c.fo > 0 ? clamp((c.dur - u) / c.fo, 0, 1) : 1);
 
-  function flushToWorker(){
-    if (!bufLen) return;
-    const l = new Float32Array(bufLen), r = channels===2 ? new Float32Array(bufLen) : null;
-    let o = 0;
-    for (let i=0;i<bufL.length;i++){
-      if (channels===2){ l.set(bufL[i], o); r.set(bufR[i], o); }
-      else { const a=bufL[i], b=bufR[i]; for (let k=0;k<a.length;k++) l[o+k]=(a[k]+b[k])*0.5; }
-      o += bufL[i].length;
-    }
-    worker.postMessage({ type:'data', l, r }, r ? [l.buffer, r.buffer] : [l.buffer]);
-    bufL = []; bufR = []; bufLen = 0;
-  }
+// ---------- 히스토리 (비파괴: 클립 정보만 저장) ----------
+const snapshot = () => JSON.stringify({ tracks: S.tracks, clips: S.clips });
+function pushUndo(s){ H.undo.push(s); if (H.undo.length > HIST) H.undo.shift(); H.redo.length = 0; dirty = true; }
+function restore(s){
+  const o = JSON.parse(s); S.tracks = o.tracks; S.clips = o.clips;
+  S.sel = new Set([...S.sel].filter(id => S.clips.some(c => c.id === id)));
+  if (!track(S.active)) S.active = S.tracks[0].id;
+}
+function edit(fn){
+  const before = snapshot();
+  const r = fn();
+  pack();
+  if (snapshot() !== before) pushUndo(before);
+  if (P.on) play(); else render();
+  return r;
+}
+function undo(){ if (!H.undo.length) return; H.redo.push(snapshot()); restore(H.undo.pop()); dirty = true; P.on ? play() : render(); }
+function redo(){ if (!H.redo.length) return; H.undo.push(snapshot()); restore(H.redo.pop()); dirty = true; P.on ? play() : render(); }
 
-  function loop(t){
-    if (recording && !paused){ elapsed += t - lastTick; }
-    lastTick = t;
-    $('timer').textContent = fmt(elapsed);
-    $('mL').style.width = Math.min(100, peakL*100)+'%';
-    $('mR').style.width = Math.min(100, peakR*100)+'%';
-    $('mL').style.setProperty('--full', (100/Math.max(peakL,.01))+'%');
-    $('mR').style.setProperty('--full', (100/Math.max(peakR,.01))+'%');
-    peakL *= .85; peakR *= .85;
-    raf = requestAnimationFrame(loop);
-  }
-
-  async function start(){
-    hideMsg();
-    if (!navigator.mediaDevices?.getDisplayMedia){
-      showMsg('이 브라우저는 화면·소리 공유를 지원하지 않습니다. PC용 크롬이나 엣지에서 열어 주세요.'); return;
-    }
-    try{
-      stream = await navigator.mediaDevices.getDisplayMedia({
-        video: true,
-        audio: { echoCancellation:false, noiseSuppression:false, autoGainControl:false },
-        systemAudio: 'include', windowAudio: 'system', selfBrowserSurface: 'exclude'
-      });
-    }catch(e){
-      showMsg(e.name==='NotAllowedError' ? '공유가 취소되었습니다.' : '공유를 시작하지 못했습니다: '+e.message); return;
-    }
-    const aTracks = stream.getAudioTracks();
-    if (!aTracks.length){
-      stream.getTracks().forEach(t=>t.stop()); stream=null;
-      showMsg('소리가 함께 공유되지 않았습니다. 다시 시작해서 공유 창 아래쪽의 「시스템 오디오도 공유」(또는 「탭 오디오도 공유」)를 꼭 켜 주세요.');
-      return;
-    }
-    // 영상은 필요 없으므로 바로 끈다 (소리 트랙은 계속 유지됨)
-    stream.getVideoTracks().forEach(t=>t.stop());
-    aTracks[0].addEventListener('ended', () => { if (recording) stop(); });
-
-    channels = +$('channels').value;
-    ctx = new AudioContext();
-    await ctx.audioWorklet.addModule(workletURL);
-    src = ctx.createMediaStreamSource(new MediaStream(aTracks));
-    node = new AudioWorkletNode(ctx, 'tap', { numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[2],
-                                              channelCount:2, channelCountMode:'explicit' });
-    const mute = ctx.createGain(); mute.gain.value = 0;   // 스피커로 다시 나가지 않게(하울링 방지)
-    src.connect(node); node.connect(mute); mute.connect(ctx.destination);
-
-    worker = new Worker(workerURL);
-    worker.postMessage({ type:'init', channels, sampleRate: ctx.sampleRate, kbps: +$('bitrate').value });
-
-    node.port.onmessage = e => {
-      const d = e.data;
-      if (d.pl > peakL) peakL = d.pl; if (d.pr > peakR) peakR = d.pr;
-      if (!recording || paused || !d.l) return;
-      bufL.push(d.l); bufR.push(d.r); bufLen += d.l.length;
-      if (bufLen >= ctx.sampleRate / 2) flushToWorker();   // 0.5초마다 인코더로 전송
-    };
-
-    recording = true; paused = false; elapsed = 0; lastTick = performance.now();
-    recBtn.textContent = '녹음 정지'; recBtn.classList.add('stop');
-    pauseBtn.disabled = false; pauseBtn.textContent = '일시정지';
-    $('bitrate').disabled = $('channels').disabled = true;
-    setState();
-  }
-
-  function setState(){
-    const s = $('state');
-    if (!recording){ s.textContent='대기 중'; s.className='state'; }
-    else if (paused){ s.textContent='일시정지됨'; s.className='state'; }
-    else { s.textContent='녹음 중'; s.className='state rec'; }
-  }
-
-  function togglePause(){
-    if (!recording) return;
-    paused = !paused;
-    node.port.postMessage({ on: !paused });
-    pauseBtn.textContent = paused ? '이어서 녹음' : '일시정지';
-    setState();
-  }
-
-  function stop(){
-    if (!recording) return;
-    recording = false;
-    flushToWorker();
-    const dur = elapsed, kbps = +$('bitrate').value, ch = channels;
-    const name = makeName();
-    const w = worker;
-    w.onmessage = e => { if (e.data.type==='done'){ addItem(e.data.blob, name, dur, kbps, ch); w.terminate(); } };
-    w.postMessage({ type:'finish' });
-    worker = null;
-
-    try{ src.disconnect(); node.disconnect(); }catch{}
-    ctx.close(); ctx = null;
-    stream.getTracks().forEach(t=>t.stop()); stream = null;
-
-    recBtn.textContent = '녹음 시작'; recBtn.classList.remove('stop');
-    pauseBtn.disabled = true; pauseBtn.textContent = '일시정지';
-    $('bitrate').disabled = $('channels').disabled = false;
-    setState();
-    showMsg('MP3로 변환했습니다. 아래 목록에서 들어 보고 내려받으세요.', 'info');
-  }
-
-  function makeName(){
-    const base = $('fname').value.trim().replace(/[\\/:*?"<>|]/g,'_');
-    const d = new Date(), p = n => String(n).padStart(2,'0');
-    const stamp = `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
-    return (base ? `${base}_${stamp}` : `녹음_${stamp}`) + '.mp3';
-  }
-
-  function addItem(blob, name, dur, kbps, ch){
-    const list = $('list');
-    list.querySelector('.empty')?.remove();
-    const url = URL.createObjectURL(blob);
-    const el = document.createElement('div'); el.className='item';
-    el.innerHTML = `
-      <div class="top"><span class="name"></span>
-        <span class="meta">${fmt(dur)} · ${(blob.size/1048576).toFixed(1)}MB · ${kbps}k ${ch===2?'스테레오':'모노'}</span></div>
-      <audio controls preload="metadata"></audio>
-      <div class="row"><button class="dl">MP3 내려받기</button><button class="ghost ed">편집</button><button class="ghost del">삭제</button></div>`;
-    el.querySelector('.name').textContent = name;
-    el.querySelector('audio').src = url;
-    el.querySelector('.dl').onclick = () => saveBlob(blob, name);
-    el.querySelector('.ed').onclick = () => loadToEditor(blob, name);
-    el.querySelector('.del').onclick = () => {
-      URL.revokeObjectURL(url); el.remove();
-      if (!list.children.length) list.innerHTML = '<div class="empty">아직 녹음한 파일이 없습니다.</div>';
-    };
-    list.prepend(el);
-  }
-
-  // ---------- MP3 인코딩 (편집본 저장용) ----------
-  function encodeMp3(buf, kbps){
-    return new Promise(res => {
-      const ch = buf.numberOfChannels > 1 ? 2 : 1;
-      const w = new Worker(workerURL);
-      w.onmessage = e => { if (e.data.type==='done'){ res(e.data.blob); w.terminate(); } };
-      w.postMessage({ type:'init', channels: ch, sampleRate: buf.sampleRate, kbps });
-      const STEP = buf.sampleRate * 10;   // 10초씩 나눠 전송
-      for (let i=0;i<buf.length;i+=STEP){
-        const l = buf.getChannelData(0).slice(i, i+STEP);
-        const r = ch===2 ? buf.getChannelData(1).slice(i, i+STEP) : null;
-        w.postMessage({ type:'data', l, r }, r ? [l.buffer, r.buffer] : [l.buffer]);
-      }
-      w.postMessage({ type:'finish' });
+// 자석 트랙: 클립을 빈틈없이 이어 붙인다. _k가 있으면 그 값으로 순서를 정한다.
+function pack(){
+  for (const t of S.tracks){
+    if (!t.magnetic) continue;
+    const cs = S.clips.filter(c => c.track === t.id).sort((a, b) => (a._k ?? a.start) - (b._k ?? b.start));
+    let end = 0;
+    cs.forEach((c, i) => {
+      c.xf = i ? Math.min(c.xf || 0, cs[i - 1].dur / 2, c.dur / 2) : 0;
+      c.start = Math.max(0, end - c.xf); end = c.start + c.dur;
     });
   }
+  for (const c of S.clips){
+    delete c._k;
+    if (c.start < 0) c.start = 0;
+    c.fi = clamp(c.fi, 0, c.dur); c.fo = clamp(c.fo, 0, c.dur - c.fi);
+  }
+}
+// 자석 트랙에서 시각 t 위치에 끼워 넣을 정렬 키
+function insertKey(tid, t, excludeId){
+  const others = trackClips(tid).filter(c => c.id !== excludeId);
+  const idx = others.filter(c => c.start + c.dur / 2 < t).length;
+  return idx === 0 ? -1 : others[idx - 1].start + 1e-6;
+}
 
-  // ---------- 다운로드 폴더 ----------
-  let dirHandle = null;
-  async function saveBlob(blob, name){
-    if (dirHandle){
-      try{
-        if (await dirHandle.requestPermission({mode:'readwrite'}) !== 'granted') throw new Error('권한 없음');
-        const fh = await dirHandle.getFileHandle(name, { create:true });
-        const ws = await fh.createWritable(); await ws.write(blob); await ws.close();
-        showMsg(`「${dirHandle.name}」 폴더에 ${name} 을(를) 저장했습니다.`, 'info');
-        listFolder(); return;
-      }catch(e){ showMsg('폴더에 바로 저장하지 못해 일반 다운로드로 저장합니다: '+e.message); }
+// ---------- 소스 / 파형 피크 ----------
+function computePeaks(buf){
+  const n = buf.length, B0 = 256, n0 = Math.ceil(n / B0), l0 = new Float32Array(n0 * 2);
+  const chs = []; for (let c = 0; c < buf.numberOfChannels; c++) chs.push(buf.getChannelData(c));
+  for (let b = 0; b < n0; b++){
+    let mn = 0, mx = 0; const a = b * B0, e = Math.min(n, a + B0);
+    for (const d of chs) for (let i = a; i < e; i++){ const v = d[i]; if (v < mn) mn = v; else if (v > mx) mx = v; }
+    l0[b * 2] = mn; l0[b * 2 + 1] = mx;
+  }
+  const R = 32, n1 = Math.ceil(n0 / R), l1 = new Float32Array(n1 * 2);
+  for (let b = 0; b < n1; b++){
+    let mn = 0, mx = 0;
+    for (let k = b * R, e = Math.min(n0, k + R); k < e; k++){ if (l0[k * 2] < mn) mn = l0[k * 2]; if (l0[k * 2 + 1] > mx) mx = l0[k * 2 + 1]; }
+    l1[b * 2] = mn; l1[b * 2 + 1] = mx;
+  }
+  return { l0, l1, B0, B1: B0 * R };
+}
+function addSource(name, buffer){
+  const id = nid('s');
+  S.sources.set(id, { id, name, buffer, peaks: computePeaks(buffer) });
+  return id;
+}
+const newClip = (src, trackId, start, inn, dur, name) =>
+  ({ id: nid('c'), src, track: trackId, start, in: inn, dur, gain: 1, fi: 0, fo: 0, xf: 0, name });
+
+// ---------- 편집 동작 ----------
+function clipsAt(t, ids){ return S.clips.filter(c => (!ids || ids.has(c.id)) && t > c.start + 0.005 && t < endOf(c) - 0.005); }
+function splitClip(c, t){
+  const d = t - c.start;
+  const b = { ...c, id: nid('c'), start: t, in: c.in + d, dur: c.dur - d, fi: 0, xf: 0, fo: c.fo };
+  c.dur = d; c.fo = 0; S.clips.push(b); return b;
+}
+function opSplit(){
+  const targets = clipsAt(S.playhead, S.sel.size ? S.sel : null);
+  if (!targets.length) return toast('재생 헤드를 클립 위에 두고 분할하세요');
+  edit(() => { targets.forEach(c => splitClip(c, S.playhead)); S.sel.clear(); });
+}
+function deleteRange(a, b){
+  for (const c of [...S.clips]){
+    if (!(c.start < b && endOf(c) > a)) continue;
+    let mid = c;
+    if (a > c.start + 0.001) mid = splitClip(c, a);
+    if (b < endOf(mid) - 0.001) splitClip(mid, b);
+    S.clips = S.clips.filter(x => x !== mid);
+  }
+  const len = b - a;
+  for (const c of S.clips) if (!track(c.track).magnetic && c.start >= b - 1e-6) c.start -= len;
+}
+function opDelete(){
+  if (S.range){
+    const { a, b } = S.range; S.range = null;
+    edit(() => { deleteRange(a, b); S.sel.clear(); }); setPlayhead(a);
+    return;
+  }
+  if (!S.sel.size) return toast('삭제할 클립을 누르거나, 눈금자를 끌어 구간을 고르세요');
+  edit(() => {
+    const del = selClips().sort((x, y) => y.start - x.start);
+    S.clips = S.clips.filter(c => !S.sel.has(c.id));
+    for (const d of del){
+      if (track(d.track).magnetic) continue;   // 자석 트랙은 pack()이 자동으로 당김
+      S.clips.forEach(c => { if (c.track === d.track && c.start >= endOf(d) - 1e-6) c.start -= d.dur; });
     }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  }
-
-  async function openFolder(){
-    if (!window.showDirectoryPicker){
-      showMsg('이 브라우저는 폴더 열기를 지원하지 않습니다. PC용 크롬이나 엣지에서 써 주세요.'); return;
-    }
-    try{
-      dirHandle = await showDirectoryPicker({ id:'mp3rec', startIn:'downloads', mode:'readwrite' });
-    }catch(e){ if (e.name!=='AbortError') showMsg('폴더를 열지 못했습니다: '+e.message); return; }
-    $('folderBtn').textContent = '📂 다른 폴더 열기';
-    listFolder();
-  }
-
-  async function listFolder(){
-    if (!dirHandle) return;
-    const files = [];
-    for await (const [name, h] of dirHandle.entries()){
-      if (h.kind==='file' && /\.(mp3|wav|m4a|ogg|webm)$/i.test(name)){
-        const f = await h.getFile(); files.push(f);
-      }
-    }
-    files.sort((a,b) => b.lastModified - a.lastModified);
-    const info = $('folderInfo');
-    info.textContent = `연결된 폴더: ${dirHandle.name} · 오디오 파일 ${files.length}개 · 이제 「MP3 내려받기」와 「편집본 저장」은 이 폴더에 바로 저장됩니다.`;
-    info.className = 'folder show';
-    const fl = $('flist'); fl.innerHTML = '';
-    files.slice(0, 30).forEach(f => {
-      const r = document.createElement('div'); r.className = 'frow';
-      r.innerHTML = `<span class="fn"></span><span class="fs">${(f.size/1048576).toFixed(1)}MB</span><button class="ghost">편집</button>`;
-      r.querySelector('.fn').textContent = f.name;
-      r.querySelector('button').onclick = () => loadToEditor(f, f.name);
-      fl.appendChild(r);
-    });
-    if (files.length > 30){ const m=document.createElement('div'); m.className='fs'; m.style.color='var(--dim)'; m.style.fontSize='13px'; m.textContent=`최근 30개만 표시했습니다.`; fl.appendChild(m); }
-  }
-
-  // ---------- 편집기 ----------
-  let edCtx = null, edBuf = null, edName = '', undoStack = [];
-  let selS = 0, selE = 0, playPos = 0, edSrc = null, edStartAt = 0, edFrom = 0, edRaf = 0;
-  const wave = $('wave'), cv = $('waveCv');
-  const fmt2 = s => { s = Math.max(0, s); const m = Math.floor(s/60); return `${m}:${(s-m*60).toFixed(2).padStart(5,'0')}`; };
-
-  async function loadToEditor(blob, name){
-    edStop();
-    edCtx = edCtx || new AudioContext();
-    try{
-      edBuf = await edCtx.decodeAudioData(await blob.arrayBuffer());
-    }catch(e){ showMsg('이 파일은 열 수 없습니다: '+e.message); return; }
-    edName = name; undoStack = [];
-    $('edName').textContent = name;
-    $('edEmpty').hidden = true; $('edBody').hidden = false;
-    resetSel();
-    $('editor').scrollIntoView({ behavior:'smooth', block:'start' });
-  }
-
-  function resetSel(){
-    selS = 0; selE = edBuf.duration; playPos = 0;
-    $('edUndo').disabled = undoStack.length === 0;
-    drawWave(); updateSel();
-  }
-
-  function drawWave(){
-    if (!edBuf) return;
-    const dpr = devicePixelRatio || 1, W = cv.clientWidth * dpr, H = cv.clientHeight * dpr;
-    cv.width = W; cv.height = H;
-    const g = cv.getContext('2d'); g.clearRect(0,0,W,H);
-    const chs = []; for (let c=0;c<Math.min(2,edBuf.numberOfChannels);c++) chs.push(edBuf.getChannelData(c));
-    const n = edBuf.length, per = n / W, mid = H/2;
-    g.fillStyle = '#3ddc97';
-    for (let x=0;x<W;x++){
-      const a = Math.floor(x*per), b = Math.min(n, Math.floor((x+1)*per));
-      let mn = 0, mx = 0;
-      const step = Math.max(1, Math.floor((b-a)/200));   // 긴 파일도 빠르게
-      for (const d of chs) for (let i=a;i<b;i+=step){ const v=d[i]; if(v<mn)mn=v; if(v>mx)mx=v; }
-      g.fillRect(x, mid - mx*mid*.95, 1, Math.max(1, (mx-mn)*mid*.95));
-    }
-  }
-
-  function updateSel(){
-    const D = edBuf.duration, pc = t => (t/D*100)+'%';
-    $('hS').style.left = pc(selS); $('hE').style.left = pc(selE);
-    $('shL').style.width = pc(selS); $('shR').style.width = (100 - selE/D*100)+'%';
-    $('ph').style.left = pc(playPos);
-    $('tS').textContent = fmt2(selS); $('tE').textContent = fmt2(selE);
-    $('tL').textContent = fmt2(selE - selS); $('tT').textContent = fmt2(D);
-  }
-
-  // 손잡이 드래그 / 파형 클릭
-  const timeAt = ev => { const r = wave.getBoundingClientRect(); return Math.max(0, Math.min(1, (ev.clientX - r.left)/r.width)) * edBuf.duration; };
-  const MIN = 0.05;
-  function dragHandle(which){
-    return ev => {
-      ev.preventDefault(); ev.stopPropagation();
-      const el = ev.currentTarget; el.setPointerCapture(ev.pointerId);
-      const move = e => {
-        const t = timeAt(e);
-        if (which==='s') selS = Math.min(t, selE - MIN); else selE = Math.max(t, selS + MIN);
-        if (playPos < selS || playPos > selE) playPos = which==='s' ? selS : Math.min(playPos, selE);
-        updateSel();
-      };
-      const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); if (edSrc) edPlay(); };
-      el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
-    };
-  }
-  $('hS').addEventListener('pointerdown', dragHandle('s'));
-  $('hE').addEventListener('pointerdown', dragHandle('e'));
-  wave.addEventListener('pointerdown', ev => {
-    if (!edBuf) return;
-    playPos = Math.max(selS, Math.min(selE, timeAt(ev)));
-    updateSel(); edPlay();
+    S.sel.clear();
   });
+}
+function opCopy(silent){
+  const cs = selClips().sort((a, b) => a.start - b.start);
+  if (!cs.length){ toast('복사할 클립을 먼저 선택하세요'); return false; }
+  const t0 = cs[0].start;
+  clipboard = cs.map(c => ({ ...c, rel: c.start - t0 }));
+  if (!silent) toast(`클립 ${cs.length}개를 복사했습니다`);
+  return true;
+}
+function opCut(){ S.range = null; if (opCopy(true)){ opDelete(); toast('잘라냈습니다. 원하는 위치에서 붙여넣기 하세요'); } }
+function pasteAt(T, items){
+  const out = [];
+  items.forEach((it, i) => {
+    const tid = track(it.track) ? it.track : S.tracks[0].id;
+    const c = { ...it, id: nid('c'), track: tid, xf: 0 }; delete c.rel;
+    if (track(tid).magnetic){
+      clipsAt(T).filter(x => x.track === tid).forEach(x => splitClip(x, T));
+      c._k = T - 1e-6 + i * 1e-9;
+    } else c.start = T + it.rel;
+    S.clips.push(c); out.push(c);
+  });
+  S.sel = new Set(out.map(c => c.id));
+}
+function opPaste(){ if (!clipboard) return toast('먼저 클립을 복사하세요'); edit(() => pasteAt(S.playhead, clipboard)); }
+function opDup(){
+  if (!opCopy(true)) return;
+  const T = Math.max(...selClips().map(endOf));
+  edit(() => pasteAt(T, clipboard));
+}
+function opSelectAll(){ S.sel = new Set(S.clips.map(c => c.id)); render(); }
 
-  function edStop(){
-    if (edSrc){ edSrc.onended = null; try{ edSrc.stop(); }catch{} edSrc = null; }
-    cancelAnimationFrame(edRaf);
-    $('edPlay').textContent = '▶ 구간 재생';
+async function opMerge(){
+  const cs = selClips();
+  if (cs.length < 2) return toast('병합할 클립을 Shift+클릭으로 2개 이상 고르세요');
+  const a = Math.min(...cs.map(c => c.start)), b = Math.max(...cs.map(endOf));
+  const blocked = S.clips.some(c => !S.sel.has(c.id) && cs.some(x => x.track === c.track) && c.start < b - 1e-3 && endOf(c) > a + 1e-3);
+  if (blocked) return toast('사이에 고르지 않은 클립이 있습니다. 이어진 클립만 병합할 수 있어요');
+  const buf = await renderRange(a, b, cs, false);
+  const first = cs.reduce((p, c) => c.start < p.start ? c : p);
+  const name = `병합 ${++mergeN}`, sid = addSource(name, buf);
+  edit(() => {
+    const nc = newClip(sid, first.track, a, 0, buf.duration, name);
+    if (track(first.track).magnetic) nc._k = a - 1e-7;
+    S.clips = S.clips.filter(c => !S.sel.has(c.id)); S.clips.push(nc); S.sel = new Set([nc.id]);
+  });
+  toast(`${cs.length}개 클립을 하나로 병합했습니다`);
+}
+function opFade(k){
+  const cs = selClips(); if (!cs.length) return toast('페이드를 줄 클립을 선택하세요');
+  const on = cs.some(c => !(c[k] > 0));
+  edit(() => cs.forEach(c => { c[k] = on ? Math.min(1, c.dur / 3) : 0; }));
+}
+function opXfade(){
+  const cs = selClips().sort((a, b) => a.start - b.start);
+  if (cs.length !== 2 || cs[0].track !== cs[1].track) return toast('같은 트랙에서 이웃한 클립 2개를 Shift+클릭으로 고르세요');
+  const [A, B] = cs, tr = track(A.track);
+  if (tr.magnetic){ const l = trackClips(tr.id); if (l.indexOf(B) !== l.indexOf(A) + 1) return toast('바로 이어진 두 클립을 고르세요'); }
+  const d = Math.min(1, A.dur / 2, B.dur / 2);
+  edit(() => { if (tr.magnetic) B.xf = d; else B.start = Math.max(A.start, endOf(A) - d); A.fo = d; B.fi = d; });
+  toast(`${d.toFixed(2)}초 크로스페이드를 넣었습니다`);
+}
+function clipPeak(c){
+  const s = S.sources.get(c.src); if (!s) return 0;
+  const p = s.peaks, sr = s.buffer.sampleRate, a = Math.floor(c.in * sr / p.B0), b = Math.ceil((c.in + c.dur) * sr / p.B0);
+  let m = 0; for (let i = a; i < b && i * 2 + 1 < p.l0.length; i++) m = Math.max(m, -p.l0[i * 2], p.l0[i * 2 + 1]);
+  return m;
+}
+function opNormalize(){
+  const cs = S.sel.size ? selClips() : S.clips; if (!cs.length) return;
+  edit(() => cs.forEach(c => { const pk = clipPeak(c); if (pk > 1e-4) c.gain = Math.min(dbToLin(24), dbToLin(-1) / pk); }));
+  toast(`${S.sel.size ? '선택한' : '모든'} 클립의 최대 음량을 -1 dB에 맞췄습니다`);
+}
+function opSilence(){
+  const thr = dbToLin(opt.thr), minLen = opt.minSil, pad = 0.08;
+  const targets = S.sel.size ? selClips() : [...S.clips];
+  if (!targets.length) return toast('무음을 지울 클립이 없습니다');
+  let removed = 0, spots = 0;
+  edit(() => {
+    for (const c of targets){
+      const s = S.sources.get(c.src); if (!s) continue;
+      const p = s.peaks, bt = p.B0 / s.buffer.sampleRate, cin = c.in, cout = c.in + c.dur;
+      const i0 = Math.floor(cin / bt), i1 = Math.ceil(cout / bt), sil = [];
+      let run = -1;
+      for (let i = i0; i <= i1; i++){
+        const quiet = i < i1 && i * 2 + 1 < p.l0.length && Math.max(-p.l0[i * 2], p.l0[i * 2 + 1]) * c.gain < thr;
+        if (quiet && run < 0) run = i;
+        else if (!quiet && run >= 0){ const a = Math.max(cin, run * bt), b = Math.min(cout, i * bt); if (b - a >= minLen) sil.push([a, b]); run = -1; }
+      }
+      if (!sil.length) continue;
+      const keep = []; let cur = cin;
+      for (const [a, b] of sil){
+        const ka = a <= cin + 1e-6 ? a : a + pad, kb = b >= cout - 1e-6 ? b : b - pad;
+        if (ka > cur + 0.001) keep.push([cur, ka]);
+        cur = Math.max(cur, kb);
+      }
+      if (cout > cur + 0.001) keep.push([cur, cout]);
+      const kept = keep.reduce((s, [a, b]) => s + b - a, 0), cut = c.dur - kept;
+      if (cut < 0.01) continue;
+      removed += cut; spots += sil.length;
+      const tr = track(c.track); let t = c.start;
+      const parts = keep.map(([a, b], i) => {
+        const n = { ...c, id: nid('c'), in: a, dur: b - a, start: t, xf: i ? 0 : c.xf, fi: i ? 0 : c.fi, fo: i === keep.length - 1 ? c.fo : 0 };
+        if (tr.magnetic) n._k = c.start + i * 1e-7;
+        t += b - a; return n;
+      });
+      const oldEnd = endOf(c);
+      S.clips = S.clips.filter(x => x !== c).concat(parts);
+      if (!tr.magnetic) S.clips.forEach(x => { if (x.track === c.track && !parts.includes(x) && x.start >= oldEnd - 1e-6) x.start -= cut; });
+      if (S.sel.has(c.id)){ S.sel.delete(c.id); parts.forEach(q => S.sel.add(q.id)); }
+    }
+  });
+  toast(spots ? `무음 ${spots}곳, 총 ${removed.toFixed(1)}초를 지웠습니다` : '지울 무음을 찾지 못했습니다. 옵션에서 무음 기준을 올려 보세요');
+}
+function addTrack(){
+  if (S.tracks.length >= 4) return toast('트랙은 4개까지 만들 수 있습니다');
+  edit(() => { const t = { id: nid('t'), name: `트랙 ${S.tracks.length + 1}`, mute:false, solo:false, vol:1, magnetic:false }; S.tracks.push(t); S.active = t.id; });
+}
+function removeTrack(id){
+  if (S.tracks[0].id === id) return;
+  edit(() => { S.clips = S.clips.filter(c => c.track !== id); S.tracks = S.tracks.filter(t => t.id !== id); if (S.active === id) S.active = S.tracks[0].id; });
+}
+
+// ---------- 재생 ----------
+let AC = null;
+const ac = () => AC || (AC = new (window.AudioContext || window.webkitAudioContext)());
+function scheduleClip(c, dest, clip, t0, base, endT){
+  const s = S.sources.get(clip.src); if (!s) return null;
+  const cs = clip.start, ce = endOf(clip);
+  if (ce <= t0 || cs >= endT) return null;
+  const from = Math.max(t0, cs), to = Math.min(endT, ce), dur = to - from;
+  if (dur <= 0.0005) return null;
+  const when = base + (from - t0), u0 = from - cs, u1 = to - cs;
+  const bs = c.createBufferSource(); bs.buffer = s.buffer;
+  const g = c.createGain(); bs.connect(g); g.connect(dest);
+  g.gain.setValueAtTime(env(clip, u0), when);
+  [clip.fi, clip.dur - clip.fo, u1].filter(u => u > u0 && u <= u1).sort((a, b) => a - b)
+    .forEach(u => g.gain.linearRampToValueAtTime(env(clip, u), when + (u - u0)));
+  bs.start(when, clip.in + u0, dur);
+  return bs;
+}
+const P = { on:false, base:0, t0:0, end:0, nodes:[], master:null, tg:{}, raf:0 };
+function play(){
+  if (!S.clips.length || R.on) return;
+  stopPlay();
+  const c = ac(); c.resume();
+  let t0 = S.playhead, end = totalDur();
+  if (S.range){ end = S.range.b; if (t0 < S.range.a || t0 >= S.range.b - 0.01) t0 = S.range.a; }
+  if (t0 >= end - 0.01) t0 = 0;
+  P.master = c.createGain(); P.master.connect(c.destination);
+  P.tg = {};
+  for (const t of S.tracks){ const g = c.createGain(); g.gain.value = trackLevel(t); g.connect(P.master); P.tg[t.id] = g; }
+  P.base = c.currentTime + 0.04; P.t0 = t0; P.end = end;
+  P.nodes = S.clips.map(k => scheduleClip(c, P.tg[k.track], k, t0, P.base, end)).filter(Boolean);
+  P.on = true; S.playhead = t0; setPlayIcon(); render();
+  P.raf = requestAnimationFrame(tick);
+}
+function tick(){
+  if (!P.on) return;
+  const t = P.t0 + Math.max(0, AC.currentTime - P.base);
+  if (t >= P.end){ stopPlay(); S.playhead = P.end; render(); return; }
+  S.playhead = t;
+  const x = t * S.zoom - lanes.scrollLeft;
+  if (x > W - 40 || x < 0) lanes.scrollLeft = t * S.zoom - 60;
+  draw(); updateTime();
+  P.raf = requestAnimationFrame(tick);
+}
+function stopPlay(){
+  P.nodes.forEach(n => { try{ n.stop(); }catch{} }); P.nodes = [];
+  if (P.master){ try{ P.master.disconnect(); }catch{} P.master = null; }
+  P.on = false; cancelAnimationFrame(P.raf); setPlayIcon();
+}
+const togglePlay = () => P.on ? (stopPlay(), render()) : play();
+function setPlayIcon(){ $('bPlay').innerHTML = svg(P.on ? 'pause' : 'play', 1); }
+function applyTrackLevels(){ if (P.on) for (const t of S.tracks) if (P.tg[t.id]) P.tg[t.id].gain.value = trackLevel(t); }
+function setPlayhead(t){ S.playhead = Math.max(0, t); if (P.on) play(); else render(); }
+
+// ---------- 오프라인 믹스 (병합·저장) ----------
+async function renderRange(a, b, clips, useTracks){
+  const sr = ac().sampleRate, len = Math.max(1, Math.ceil((b - a) * sr));
+  const oc = new OfflineAudioContext(2, len, sr), dest = {};
+  for (const t of S.tracks){ const g = oc.createGain(); g.gain.value = useTracks ? trackLevel(t) : 1; g.connect(oc.destination); dest[t.id] = g; }
+  for (const c of (clips || S.clips)) scheduleClip(oc, dest[c.track], c, a, 0, b);
+  return await oc.startRendering();
+}
+
+// ---------- 녹음 ----------
+const workletURL = URL.createObjectURL(new Blob([`
+  class Tap extends AudioWorkletProcessor {
+    process(inputs){
+      const inp = inputs[0];
+      if (inp && inp.length){ const l = inp[0], r = inp[1] || inp[0]; this.port.postMessage({ l: l.slice(0), r: r.slice(0) }); }
+      return true;
+    }
   }
-  function edPlay(){
-    edStop();
-    if (playPos >= selE - 0.01) playPos = selS;
-    edSrc = edCtx.createBufferSource(); edSrc.buffer = edBuf; edSrc.connect(edCtx.destination);
-    edFrom = playPos; edStartAt = edCtx.currentTime;
-    edSrc.start(0, playPos, selE - playPos);
-    edSrc.onended = () => { edStop(); playPos = selS; updateSel(); };
-    $('edPlay').textContent = '■ 정지';
-    const tick = () => { playPos = Math.min(selE, edFrom + edCtx.currentTime - edStartAt); updateSel(); edRaf = requestAnimationFrame(tick); };
-    edRaf = requestAnimationFrame(tick);
+  registerProcessor('tap', Tap);`], { type:'text/javascript' }));
+let workletReady = null;
+const R = { on:false, paused:false, streams:[], srcs:[], node:null, mute:null, L:[], Rr:[], len:0, t:0, last:0, track:null, at:0 };
+let peakL = 0, peakR = 0;
+const SRC_LABEL = { sys:'PC 소리', mic:'마이크', both:'PC 소리 + 마이크' };
+
+async function startRec(){
+  stopPlay();
+  const mode = opt.source, streams = [];
+  try{
+    if (mode !== 'mic'){
+      if (!navigator.mediaDevices?.getDisplayMedia) throw new Error('NODISPLAY');
+      const s = await navigator.mediaDevices.getDisplayMedia({
+        video:true, audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false },
+        systemAudio:'include', windowAudio:'system', selfBrowserSurface:'exclude'
+      });
+      if (!s.getAudioTracks().length){ s.getTracks().forEach(t => t.stop()); throw new Error('NOAUDIO'); }
+      s.getVideoTracks().forEach(t => t.stop());
+      streams.push(s);
+    }
+    if (mode !== 'sys'){
+      streams.push(await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation: mode === 'both', noiseSuppression:false, autoGainControl:false } }));
+    }
+  }catch(e){
+    streams.forEach(s => s.getTracks().forEach(t => t.stop()));
+    const m = e.message === 'NOAUDIO' ? '소리가 공유되지 않았습니다. 공유 창 아래의 「시스템 오디오도 공유」를 켜고 다시 시작하세요.'
+            : e.message === 'NODISPLAY' ? '이 브라우저는 PC 소리 녹음을 지원하지 않습니다. PC용 크롬이나 엣지에서 열어 주세요.'
+            : e.name === 'NotAllowedError' ? '녹음이 취소되었습니다.' : '녹음을 시작하지 못했습니다: ' + e.message;
+    toast(m, 5000); return;
   }
-  $('edPlay').onclick = () => { if (!edBuf) return; edSrc ? edStop() : (edCtx.resume(), edPlay()); };
-
-  $('edCut').onclick = () => {
-    if (!edBuf) return;
-    const sr = edBuf.sampleRate, a = Math.floor(selS*sr), b = Math.min(edBuf.length, Math.ceil(selE*sr));
-    if (a === 0 && b === edBuf.length){ showMsg('잘라낼 앞뒤 구간이 없습니다. 노란 손잡이를 안쪽으로 옮겨 주세요.', 'info'); return; }
-    edStop();
-    const nb = edCtx.createBuffer(edBuf.numberOfChannels, b - a, sr);
-    for (let c=0;c<edBuf.numberOfChannels;c++) nb.copyToChannel(edBuf.getChannelData(c).subarray(a, b), c);
-    undoStack.push(edBuf); if (undoStack.length > 30) undoStack.shift();
-    edBuf = nb; resetSel(); hideMsg();
+  const c = ac(); await c.resume();
+  if (!workletReady) workletReady = c.audioWorklet.addModule(workletURL);
+  await workletReady;
+  const node = new AudioWorkletNode(c, 'tap', { numberOfInputs:1, numberOfOutputs:1, outputChannelCount:[2], channelCount:2, channelCountMode:'explicit' });
+  const mute = c.createGain(); mute.gain.value = 0; node.connect(mute); mute.connect(c.destination);
+  R.srcs = streams.map(s => { const n = c.createMediaStreamSource(new MediaStream(s.getAudioTracks())); n.connect(node); return n; });
+  streams.forEach(s => s.getAudioTracks()[0].addEventListener('ended', () => { if (R.on) stopRec(); }));
+  Object.assign(R, { on:true, paused:false, streams, node, mute, L:[], Rr:[], len:0, t:0, last:performance.now(),
+                     track: S.active, at: trackEnd(S.active) });
+  node.port.onmessage = e => {
+    const { l, r } = e.data;
+    for (let i = 0; i < l.length; i += 8){ const a = Math.abs(l[i]), b = Math.abs(r[i]); if (a > peakL) peakL = a; if (b > peakR) peakR = b; }
+    if (!R.on || R.paused) return;
+    R.L.push(l); R.Rr.push(r); R.len += l.length;
   };
+  if (R.at * S.zoom > lanes.scrollLeft + W - 80) lanes.scrollLeft = R.at * S.zoom - W * 0.3;
+  updateRecUI(); render();
+}
+function stopRec(){
+  if (!R.on) return;
+  R.on = false;
+  try{ R.srcs.forEach(n => n.disconnect()); R.node.disconnect(); R.mute.disconnect(); }catch{}
+  R.streams.forEach(s => s.getTracks().forEach(t => t.stop()));
+  updateRecUI();
+  const c = ac();
+  if (R.len < c.sampleRate * 0.2){ R.L = R.Rr = []; toast('녹음이 너무 짧아 저장하지 않았습니다'); render(); return; }
+  const buf = c.createBuffer(2, R.len, c.sampleRate), l = buf.getChannelData(0), r = buf.getChannelData(1);
+  let o = 0; for (let i = 0; i < R.L.length; i++){ l.set(R.L[i], o); r.set(R.Rr[i], o); o += R.L[i].length; }
+  R.L = []; R.Rr = [];
+  const name = `녹음 ${++recN}`, sid = addSource(name, buf), wasEmpty = !S.clips.length;
+  edit(() => {
+    const cl = newClip(sid, R.track, R.at, 0, buf.duration, name);
+    if (track(R.track)?.magnetic) cl._k = 1e12; else if (!track(R.track)) cl.track = S.tracks[0].id;
+    S.clips.push(cl); S.sel = new Set([cl.id]);
+  });
+  S.playhead = R.at;
+  if (wasEmpty || totalDur() * S.zoom > W) zoomFit(); else render();
+  toast(`${name} — ${fmtT(buf.duration)} 녹음했습니다`);
+}
+function toggleRec(){ R.on ? stopRec() : startRec(); }
+function toggleRecPause(){
+  if (!R.on) return; R.paused = !R.paused;
+  $('rPause').innerHTML = R.paused ? svg('play', 1) + '<span>이어서 녹음</span>' : svg('pause', 1) + '<span>일시정지</span>';
+  updateRecUI();
+}
+function updateRecUI(){
+  $('recBtn').classList.toggle('on', R.on);
+  $('rPause').hidden = !R.on;
+  $('clock').classList.toggle('on', R.on);
+  $('cap').innerHTML = R.on ? (R.paused ? '일시정지됨' : `<b>${SRC_LABEL[opt.source]}</b> 녹음 중`)
+                            : `<b>${SRC_LABEL[opt.source]}</b>을(를) 녹음합니다 · 옵션에서 바꿀 수 있어요`;
+  ['bPlay','bSplit','bDel','exportBtn'].forEach(id => $(id).disabled = R.on || (id !== 'bSplit' && id !== 'bDel' && !S.clips.length));
+}
 
-  $('edUndo').onclick = () => {
-    if (!undoStack.length) return;
-    edStop(); edBuf = undoStack.pop(); resetSel();
-  };
+// ---------- 파일 불러오기 ----------
+async function importFiles(files, tid, at){
+  const list = [...files].filter(f => /^audio\//.test(f.type) || /\.(mp3|wav|m4a|ogg|oga|flac|aac|webm|opus)$/i.test(f.name));
+  if (!list.length) return toast('오디오 파일만 추가할 수 있습니다');
+  const c = ac(); let n = 0; const wasEmpty = !S.clips.length;
+  for (const f of list){
+    modal(`불러오는 중: ${f.name}`, n / list.length, `${n + 1} / ${list.length}`);
+    try{
+      const buf = await c.decodeAudioData(await f.arrayBuffer());
+      const name = f.name.replace(/\.[^.]+$/, ''), sid = addSource(name, buf);
+      const T = tid && track(tid) ? tid : S.active;
+      edit(() => {
+        const tr = track(T), start = at != null ? at : trackEnd(T);
+        const cl = newClip(sid, T, start, 0, buf.duration, name);
+        if (tr.magnetic) cl._k = at != null ? insertKey(T, at) : 1e12;
+        S.clips.push(cl); S.sel = new Set([cl.id]);
+      });
+      if (at != null) at += buf.duration;
+      n++;
+    }catch(e){ toast(`${f.name}: 열 수 없는 파일입니다`); }
+  }
+  modal(null);
+  if (n){ toast(`${n}개 파일을 추가했습니다`); if (wasEmpty || totalDur() * S.zoom > W * 1.5) zoomFit(); }
+}
 
-  $('edSave').onclick = async () => {
-    if (!edBuf) return;
-    const btn = $('edSave'); btn.disabled = true; btn.textContent = 'MP3로 변환 중…';
-    const kbps = +$('bitrate').value;
-    const blob = await encodeMp3(edBuf, kbps);
-    const name = edName.replace(/\.[^.]+$/, '') .replace(/_편집\d*$/, '') + '_편집.mp3';
-    addItem(blob, name, edBuf.duration*1000, kbps, edBuf.numberOfChannels>1?2:1);
+// ---------- 저장 ----------
+const workerSrc = $('lamejs-src').textContent + `
+  let enc = null, ch = 2; const BLOCK = 1152;
+  function toI16(f){ const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++){ const s = Math.max(-1, Math.min(1, f[i])); o[i] = s < 0 ? s * 0x8000 : s * 0x7FFF; } return o; }
+  let chunks = [];
+  onmessage = e => {
+    const d = e.data;
+    if (d.type === 'init'){ ch = d.channels; enc = new lamejs.Mp3Encoder(ch, d.sampleRate, d.kbps); chunks = []; }
+    else if (d.type === 'data'){
+      const L = toI16(d.l), R = ch === 2 ? toI16(d.r) : null;
+      for (let i = 0; i < L.length; i += BLOCK){
+        const b = ch === 2 ? enc.encodeBuffer(L.subarray(i, i + BLOCK), R.subarray(i, i + BLOCK)) : enc.encodeBuffer(L.subarray(i, i + BLOCK));
+        if (b.length) chunks.push(b);
+      }
+      postMessage({ type:'p' });
+    }
+    else if (d.type === 'finish'){ const e2 = enc.flush(); if (e2.length) chunks.push(e2); postMessage({ type:'done', blob: new Blob(chunks, { type:'audio/mpeg' }) }); chunks = []; }
+  };`;
+const workerURL = URL.createObjectURL(new Blob([workerSrc], { type:'text/javascript' }));
+function mp3Blob(chans, sr, kbps, onProg){
+  return new Promise(res => {
+    const w = new Worker(workerURL), STEP = sr * 5, n = Math.ceil(chans[0].length / STEP); let got = 0;
+    w.onmessage = e => {
+      if (e.data.type === 'p'){ got++; onProg && onProg(got / n); }
+      else if (e.data.type === 'done'){ res(e.data.blob); w.terminate(); }
+    };
+    w.postMessage({ type:'init', channels: chans.length, sampleRate: sr, kbps });
+    for (let i = 0; i < chans[0].length; i += STEP){
+      const l = chans[0].slice(i, i + STEP), r = chans[1] ? chans[1].slice(i, i + STEP) : null;
+      w.postMessage({ type:'data', l, r }, r ? [l.buffer, r.buffer] : [l.buffer]);
+    }
+    w.postMessage({ type:'finish' });
+  });
+}
+function wavBlob(chans, sr){
+  const nc = chans.length, n = chans[0].length, dv = new DataView(new ArrayBuffer(44 + n * nc * 2));
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); dv.setUint32(4, 36 + n * nc * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, nc, true); dv.setUint32(24, sr, true);
+  dv.setUint32(28, sr * nc * 2, true); dv.setUint16(32, nc * 2, true); dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, n * nc * 2, true);
+  let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < nc; c++){ const s = clamp(chans[c][i], -1, 1); dv.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true); o += 2; }
+  return new Blob([dv], { type:'audio/wav' });
+}
+function fileName(ext){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  const base = (opt.name || '').trim().replace(/[\\/:*?"<>|]/g, '_') || '사운드';
+  return `${base}_${stamp}.${ext}`;
+}
+async function doExport(){
+  if (!S.clips.length || R.on) return toast('저장할 소리가 없습니다');
+  let a = 0, b = totalDur();
+  if (opt.scope === 'range'){
+    if (!S.range) return toast('옵션의 범위가 「선택 구간」입니다. 눈금자를 끌어 구간을 고르거나 「전체」로 바꾸세요');
+    a = S.range.a; b = S.range.b;
+  }
+  stopPlay();
+  try{
+    modal('믹스하는 중…', 0.05, `${fmtT(b - a)} 분량`);
+    const buf = await renderRange(a, b, null, true);
+    let chans = [buf.getChannelData(0), buf.getChannelData(1)];
+    if (opt.ch === 1){ const m = new Float32Array(buf.length); for (let i = 0; i < m.length; i++) m[i] = (chans[0][i] + chans[1][i]) * 0.5; chans = [m]; }
+    if (opt.norm){
+      let pk = 0; for (const d of chans) for (let i = 0; i < d.length; i++){ const v = Math.abs(d[i]); if (v > pk) pk = v; }
+      if (pk > 1e-4){ const k = dbToLin(-1) / pk; for (const d of chans) for (let i = 0; i < d.length; i++) d[i] *= k; }
+    }
+    let blob, name;
+    if (opt.format === 'wav'){ modal('WAV 만드는 중…', 0.6, ''); blob = wavBlob(chans, buf.sampleRate); name = fileName('wav'); }
+    else { blob = await mp3Blob(chans, buf.sampleRate, opt.kbps, p => modal('MP3로 변환 중…', 0.1 + p * 0.9, `${Math.round(p * 100)}%`)); name = fileName('mp3'); }
+    modal(null);
     await saveBlob(blob, name);
-    btn.disabled = false; btn.textContent = '편집본 MP3로 저장';
-  };
+    dirty = false;
+  }catch(e){ modal(null); toast('저장하지 못했습니다: ' + e.message, 5000); }
+}
 
-  $('edOpen').onclick = () => $('edFile').click();
-  $('edFile').onchange = e => { const f = e.target.files[0]; if (f) loadToEditor(f, f.name); e.target.value=''; };
-  $('folderBtn').onclick = openFolder;
-  window.addEventListener('resize', () => { if (edBuf){ drawWave(); updateSel(); } });
+// ---------- 다운로드 폴더 ----------
+let dirHandle = null;
+async function saveBlob(blob, name){
+  if (dirHandle){
+    try{
+      if (await dirHandle.requestPermission({ mode:'readwrite' }) !== 'granted') throw new Error('권한이 없습니다');
+      const fh = await dirHandle.getFileHandle(name, { create:true }), ws = await fh.createWritable();
+      await ws.write(blob); await ws.close();
+      toast(`「${dirHandle.name}」 폴더에 ${name} 저장 (${(blob.size / 1048576).toFixed(1)}MB)`, 4000); listFolder(); return;
+    }catch(e){ toast('폴더에 바로 저장하지 못해 일반 다운로드로 저장합니다'); }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  toast(`${name} 저장 (${(blob.size / 1048576).toFixed(1)}MB)`, 4000);
+}
+async function openFolder(){
+  if (!window.showDirectoryPicker) return toast('이 브라우저는 폴더 열기를 지원하지 않습니다. PC용 크롬이나 엣지에서 써 주세요.');
+  try{ dirHandle = await showDirectoryPicker({ id:'sndrec', startIn:'downloads', mode:'readwrite' }); }
+  catch(e){ if (e.name !== 'AbortError') toast('폴더를 열지 못했습니다: ' + e.message); return; }
+  listFolder();
+}
+async function listFolder(){
+  if (!dirHandle) return;
+  const files = [];
+  for await (const [name, h] of dirHandle.entries())
+    if (h.kind === 'file' && /\.(mp3|wav|m4a|ogg|flac|aac|webm|opus)$/i.test(name)) files.push(await h.getFile());
+  files.sort((a, b) => b.lastModified - a.lastModified);
+  $('folderInfo').textContent = `연결됨: ${dirHandle.name} · 오디오 ${files.length}개 · 저장도 이 폴더에 합니다. ＋를 누르면 타임라인에 추가됩니다.`;
+  const fl = $('flist'); fl.innerHTML = '';
+  files.slice(0, 50).forEach(f => {
+    const r = document.createElement('div'); r.className = 'frow';
+    r.innerHTML = `<span></span><small>${(f.size / 1048576).toFixed(1)}MB</small><button title="타임라인에 추가">＋</button>`;
+    r.querySelector('span').textContent = f.name;
+    r.querySelector('button').onclick = () => importFiles([f]);
+    fl.appendChild(r);
+  });
+}
 
-  recBtn.onclick = () => recording ? stop() : start();
-  pauseBtn.onclick = togglePause;
-  window.addEventListener('beforeunload', e => { if (recording || document.querySelector('.item')) { e.preventDefault(); e.returnValue=''; } });
-  raf = requestAnimationFrame(loop);
+// ---------- 타임라인 그리기 ----------
+const cv = $('cv'), lanes = $('lanes'), spacer = $('spacer');
+let W = 0, HH = 0, dpr = 1;
+const STEPS = [0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1200, 1800, 3600];
+function fmtT(t){ t = Math.max(0, t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s.toFixed(1).padStart(4, '0'); }
+function fmtR(t, step){ const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  const ss = step < 1 ? s.toFixed(step < 0.1 ? 2 : 1).padStart(step < 0.1 ? 5 : 4, '0') : String(Math.round(s)).padStart(2, '0');
+  return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + ss; }
+function hexA(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; }
+function rr(g, x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+function layout(){
+  dpr = window.devicePixelRatio || 1;
+  W = Math.max(200, lanes.clientWidth); HH = RULER + S.tracks.length * LANE_H;
+  const cw = Math.max(W, (totalDur() + Math.max(W * 0.5, 60 * S.zoom) / S.zoom) * S.zoom);
+  spacer.style.width = cw + 'px'; spacer.style.height = HH + 'px';
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(HH * dpr)){
+    cv.width = Math.round(W * dpr); cv.height = Math.round(HH * dpr); cv.style.width = W + 'px'; cv.style.height = HH + 'px';
+  }
+}
+function draw(){
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, HH);
+  const sl = lanes.scrollLeft, z = S.zoom, X = t => t * z - sl;
+  S.tracks.forEach((t, i) => {
+    g.fillStyle = t.id === S.active && S.pro ? '#141418' : (i % 2 ? '#101013' : '#0e0e11'); g.fillRect(0, RULER + i * LANE_H, W, LANE_H);
+    g.fillStyle = '#1d1d22'; g.fillRect(0, RULER + (i + 1) * LANE_H - 1, W, 1);
+  });
+  // 눈금자
+  g.fillStyle = '#17171b'; g.fillRect(0, 0, W, RULER); g.fillStyle = '#26262c'; g.fillRect(0, RULER - 1, W, 1);
+  const step = STEPS.find(s => s * z >= 84) || 3600, t0 = Math.floor(sl / z / step) * step;
+  g.font = '11px ui-monospace,Menlo,Consolas,monospace'; g.textBaseline = 'alphabetic';
+  for (let t = t0; X(t) < W; t += step){
+    const x = Math.round(X(t)) + .5;
+    g.fillStyle = '#4a4a52'; g.fillRect(x, RULER - 11, 1, 10);
+    for (let k = 1; k < 4; k++) g.fillRect(Math.round(X(t + step * k / 4)), RULER - 5, 1, 4);
+    g.fillStyle = '#8d8d96'; g.fillText(fmtR(t, step), x + 4, 14);
+  }
+  // 구간 선택
+  if (S.range){
+    const xa = X(S.range.a), xb = X(S.range.b);
+    g.fillStyle = 'rgba(10,132,255,.16)'; g.fillRect(xa, 0, xb - xa, HH);
+    g.fillStyle = '#0a84ff'; g.fillRect(xa, 0, 1, HH); g.fillRect(xb - 1, 0, 1, HH); g.fillRect(xa, 0, xb - xa, 3);
+  }
+  for (const c of S.clips) drawClip(g, c, X, false);
+  if (drag && drag.ghost) drawClip(g, { ...S.clips.find(c => c.id === drag.c), ...drag.ghost }, X, true);
+  // 녹음 중 블록
+  if (R.on){
+    const ti = Math.max(0, S.tracks.findIndex(t => t.id === R.track)), x1 = X(R.at), w = Math.max(2, R.t * z), y = RULER + ti * LANE_H + 6;
+    rr(g, x1, y, w, LANE_H - 12, 8); g.fillStyle = 'rgba(255,69,58,.22)'; g.fill(); g.strokeStyle = '#ff453a'; g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = '#ff6961'; g.font = '600 12px -apple-system,sans-serif'; if (w > 60) g.fillText('● 녹음 중', x1 + 8, y + 16);
+  }
+  // 재생 헤드
+  const px = Math.round(X(S.playhead));
+  if (px >= -6 && px <= W + 6){
+    g.fillStyle = '#fff'; g.fillRect(px, 0, 1.5, HH);
+    g.beginPath(); g.moveTo(px - 6, 0); g.lineTo(px + 7.5, 0); g.lineTo(px + .75, 9); g.closePath(); g.fill();
+  }
+}
+function drawClip(g, c, X, ghost){
+  const ti = S.tracks.findIndex(t => t.id === c.track); if (ti < 0) return;
+  const x1 = X(c.start), x2 = X(endOf(c)); if (x2 < -2 || x1 > W + 2) return;
+  const y = RULER + ti * LANE_H + 6, h = LANE_H - 12, col = COLORS[ti % 4], sel = S.sel.has(c.id) && !ghost;
+  const muted = trackLevel(S.tracks[ti]) === 0, w = Math.max(2, x2 - x1 - 1);
+  g.save(); g.globalAlpha = ghost ? .55 : muted ? .4 : 1;
+  rr(g, x1 + .5, y, w, h, 8); g.fillStyle = hexA(col, sel ? .34 : .2); g.fill();
+  g.save(); g.clip();
+  const s = S.sources.get(c.src);
+  if (s) drawWave(g, c, s, x1, x2, y + 18, h - 22, col, X);
+  // 페이드 표시
+  const fx = X(c.start + c.fi), ox = X(endOf(c) - c.fo);
+  g.fillStyle = 'rgba(0,0,0,.38)'; g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2;
+  if (c.fi > 0){ g.beginPath(); g.moveTo(x1, y); g.lineTo(fx, y); g.lineTo(x1, y + h); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x1, y + h); g.lineTo(fx, y); g.stroke(); }
+  if (c.fo > 0){ g.beginPath(); g.moveTo(ox, y); g.lineTo(x2, y); g.lineTo(x2, y + h); g.closePath(); g.fill(); g.beginPath(); g.moveTo(ox, y); g.lineTo(x2, y + h); g.stroke(); }
+  // 이름 + 볼륨
+  if (x2 - x1 > 46){
+    g.font = '600 12px -apple-system,"Pretendard","Malgun Gothic",sans-serif'; g.fillStyle = '#fff';
+    const tx = Math.max(x1, 0) + 9; let label = c.name || '';
+    if (Math.abs(c.gain - 1) > 0.01) label += `  ${linToDb(c.gain) > 0 ? '+' : ''}${linToDb(c.gain).toFixed(1)}dB`;
+    g.fillText(label, tx, y + 15);
+  }
+  g.restore();
+  rr(g, x1 + .5, y, w, h, 8); g.lineWidth = sel ? 2 : 1; g.strokeStyle = sel ? '#fff' : hexA(col, .65); g.stroke();
+  if (sel && S.pro && x2 - x1 > 24){ // 페이드 손잡이
+    for (const hx of [Math.max(x1 + 6, fx), Math.min(x2 - 6, ox)]){ g.beginPath(); g.arc(hx, y + 5, 5, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill(); }
+  }
+  g.restore();
+}
+function drawWave(g, c, s, x1, x2, top, h, col, X){
+  const p = s.peaks, sr = s.buffer.sampleRate, z = S.zoom, mid = top + h / 2, half = h / 2;
+  const spp = sr / z, lvl = spp >= p.B1 ? p.l1 : p.l0, bin = spp >= p.B1 ? p.B1 : p.B0, nb = lvl.length / 2;
+  const a = Math.max(0, Math.floor(x1)), b = Math.min(W, Math.ceil(x2));
+  g.fillStyle = hexA(col, 1);
+  g.globalAlpha *= 1;
+  const sl = lanes.scrollLeft;
+  for (let x = a; x < b; x++){
+    const t = (x + sl) / z, u = t - c.start; if (u < 0 || u > c.dur) continue;
+    const s0 = (c.in + u) * sr, i0 = Math.floor(s0 / bin), i1 = Math.max(i0 + 1, Math.floor((s0 + spp) / bin));
+    let mn = 0, mx = 0;
+    for (let i = i0; i < i1 && i < nb; i++){ if (lvl[i * 2] < mn) mn = lvl[i * 2]; if (lvl[i * 2 + 1] > mx) mx = lvl[i * 2 + 1]; }
+    const e = Math.min(1.6, env(c, u));
+    const y1 = mid - Math.min(1, mx * e) * half, y2 = mid - Math.max(-1, mn * e) * half;
+    g.fillRect(x, y1, 1, Math.max(1, y2 - y1));
+  }
+}
+
+// ---------- 화면 갱신 ----------
+function updateTime(){
+  $('tNow').textContent = fmtT(S.playhead); $('tAll').textContent = fmtT(totalDur());
+}
+function render(){
+  layout(); draw(); updateTime(); renderHeads(); updateInspector();
+  $('empty').style.display = S.clips.length || R.on ? 'none' : '';
+  $('bUndo').disabled = !H.undo.length; $('bRedo').disabled = !H.redo.length;
+  $('pSnap').classList.toggle('on', S.snap);
+  updateRecUI();
+}
+function renderHeads(){
+  const hd = $('heads');
+  if (!S.pro){ hd.innerHTML = ''; return; }
+  hd.innerHTML = '<div class="hd-ruler"></div>';
+  S.tracks.forEach((t, i) => {
+    const el = document.createElement('div'); el.className = 'hd' + (t.id === S.active ? ' act' : ''); el.style.setProperty('--c', COLORS[i % 4]);
+    el.innerHTML = `<div class="nm"><i></i><span></span><small>${t.magnetic ? '자석' : ''}</small></div>
+      <div class="ctl"><button class="ms m${t.mute ? ' on' : ''}" title="음소거">M</button><button class="ms s${t.solo ? ' on' : ''}" title="솔로">S</button>
+      ${i ? '<button class="x" title="트랙 삭제">×</button>' : ''}</div>
+      <input type="range" min="0" max="1.5" step="0.01" value="${t.vol}" title="트랙 볼륨">`;
+    el.querySelector('span').textContent = t.name;
+    el.onclick = e => { if (e.target.closest('button,input')) return; S.active = t.id; render(); syncRecTrack(); };
+    el.querySelector('.m').onclick = () => edit(() => { track(t.id).mute = !t.mute; });
+    el.querySelector('.s').onclick = () => edit(() => { track(t.id).solo = !t.solo; });
+    const x = el.querySelector('.x'); if (x) x.onclick = () => removeTrack(t.id);
+    const vr = el.querySelector('input'); let before = null;
+    vr.onpointerdown = () => before = snapshot();
+    vr.oninput = () => { track(t.id).vol = +vr.value; applyTrackLevels(); draw(); };
+    vr.onchange = () => { if (before && before !== snapshot()) pushUndo(before); before = null; render(); };
+    hd.appendChild(el);
+  });
+  syncRecTrack();
+}
+function syncRecTrack(){
+  const sel = $('recTrack'); sel.innerHTML = '';
+  S.tracks.forEach(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; sel.appendChild(o); });
+  sel.value = S.active;
+}
+
+// 선택한 클립 인스펙터
+let inspBefore = null;
+function updateInspector(){
+  const cs = selClips();
+  $('inspEmpty').hidden = !!cs.length; $('inspBody').hidden = !cs.length;
+  if (!cs.length) return;
+  const c = cs[0], maxF = Math.min(10, c.dur);
+  if (document.activeElement !== $('cName')) $('cName').value = cs.length > 1 ? `${cs.length}개 클립` : (c.name || '');
+  $('cName').disabled = cs.length > 1;
+  if (!inspBefore){
+    $('cGain').value = linToDb(c.gain).toFixed(1);
+    $('cFi').max = $('cFo').max = maxF; $('cFi').value = c.fi; $('cFo').value = c.fo;
+  }
+  $('cGainV').textContent = `${linToDb(c.gain) > 0 ? '+' : ''}${linToDb(c.gain).toFixed(1)} dB`;
+  $('cFiV').textContent = c.fi.toFixed(2) + '초'; $('cFoV').textContent = c.fo.toFixed(2) + '초';
+  const s = S.sources.get(c.src);
+  $('cInfo').textContent = cs.length > 1 ? '여러 클립에 같은 값이 적용됩니다.'
+    : `길이 ${fmtT(c.dur)} · 위치 ${fmtT(c.start)} · 원본 「${s ? s.name : '?'}」 ${s ? fmtT(s.buffer.duration) : ''}`;
+}
+function bindLive(id, apply){
+  const el = $(id);
+  el.addEventListener('pointerdown', () => inspBefore = snapshot());
+  el.addEventListener('focus', () => { if (!inspBefore) inspBefore = snapshot(); });
+  el.addEventListener('input', () => { selClips().forEach(c => apply(c, +el.value)); pack(); draw(); updateInspector(); });
+  el.addEventListener('change', () => { if (inspBefore && inspBefore !== snapshot()) pushUndo(inspBefore); inspBefore = null; P.on ? play() : render(); });
+}
+bindLive('cGain', (c, v) => c.gain = dbToLin(v));
+bindLive('cFi', (c, v) => c.fi = Math.min(v, c.dur - c.fo));
+bindLive('cFo', (c, v) => c.fo = Math.min(v, c.dur - c.fi));
+$('cName').addEventListener('change', () => { const cs = selClips(); if (cs.length === 1) edit(() => { cs[0].name = $('cName').value.trim() || cs[0].name; }); });
+
+// ---------- 확대/축소 ----------
+function zoomTo(z, anchorX){
+  const ax = anchorX ?? clamp(S.playhead * S.zoom - lanes.scrollLeft, 0, W);
+  const t = (lanes.scrollLeft + ax) / S.zoom;
+  S.zoom = clamp(z, 0.2, 3000);
+  layout(); lanes.scrollLeft = t * S.zoom - ax; draw();
+}
+const zoomBy = (f, ax) => zoomTo(S.zoom * f, ax);
+function zoomFit(){ const d = totalDur() || 30; S.zoom = clamp((W - 50) / d, 0.2, 3000); layout(); lanes.scrollLeft = 0; render(); }
+lanes.addEventListener('wheel', e => {
+  if (e.ctrlKey || e.metaKey){ e.preventDefault(); const r = lanes.getBoundingClientRect(); zoomBy(Math.exp(-e.deltaY * 0.0025), e.clientX - r.left); }
+  else if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ e.preventDefault(); lanes.scrollLeft += e.deltaY; }
+}, { passive:false });
+lanes.addEventListener('scroll', () => draw());
+
+// ---------- 마우스 조작 ----------
+let drag = null;
+function snapCands(exclude){
+  const a = [0, S.playhead];
+  for (const c of S.clips) if (c.id !== exclude){ a.push(c.start, endOf(c)); }
+  return a;
+}
+function snapT(t, exclude){
+  if (!S.snap) return t;
+  const th = SNAP_PX / S.zoom; let best = t, bd = th;
+  for (const v of snapCands(exclude)){ const d = Math.abs(v - t); if (d < bd){ bd = d; best = v; } }
+  return best;
+}
+function posOf(e){ const r = cv.getBoundingClientRect(); const x = e.clientX - r.left, y = e.clientY - r.top; return { x, y, t: (x + lanes.scrollLeft) / S.zoom }; }
+function laneAt(y){ return y < RULER ? -1 : clamp(Math.floor((y - RULER) / LANE_H), 0, S.tracks.length - 1); }
+function hitClip(x, y){
+  if (y < RULER) return null;
+  const li = Math.floor((y - RULER) / LANE_H); const t = S.tracks[li]; if (!t) return null;
+  const X = v => v * S.zoom - lanes.scrollLeft, yTop = RULER + li * LANE_H + 6;
+  const cs = S.clips.filter(c => c.track === t.id);
+  for (let i = cs.length - 1; i >= 0; i--){
+    const c = cs[i], x1 = X(c.start), x2 = X(endOf(c));
+    if (x < x1 - 2 || x > x2 + 2 || y < yTop || y > yTop + LANE_H - 12) continue;
+    const w = x2 - x1;
+    if (S.pro && S.sel.has(c.id) && y < yTop + 13 && w > 24){
+      if (Math.abs(x - Math.max(x1 + 6, X(c.start + c.fi))) < 8) return { c, zone:'fi' };
+      if (Math.abs(x - Math.min(x2 - 6, X(endOf(c) - c.fo))) < 8) return { c, zone:'fo' };
+    }
+    if (w > EDGE * 3){ if (x - x1 < EDGE) return { c, zone:'l' }; if (x2 - x < EDGE) return { c, zone:'r' }; }
+    return { c, zone:'body' };
+  }
+  return null;
+}
+cv.addEventListener('pointerdown', e => {
+  if (R.on || e.button !== 0) return;
+  const { x, y, t } = posOf(e);
+  cv.setPointerCapture(e.pointerId);
+  const before = snapshot(), multi = e.shiftKey || e.ctrlKey || e.metaKey;
+  // 눈금자: 재생 헤드 근처면 스크럽, 아니면 구간 선택
+  if (y < RULER){
+    const near = Math.abs(x - (S.playhead * S.zoom - lanes.scrollLeft)) < 8;
+    drag = { type: near ? 'scrub' : 'range', x0:x, y0:y, t0: snapT(Math.max(0, t)), moved:false, before };
+    if (!near){ S.range = null; setPlayhead(drag.t0); }
+    return;
+  }
+  const hit = hitClip(x, y);
+  if (hit){
+    const { c, zone } = hit;
+    if (zone === 'body' && multi){ S.sel.has(c.id) ? S.sel.delete(c.id) : S.sel.add(c.id); }
+    else if (!S.sel.has(c.id) || zone !== 'body') S.sel = new Set([c.id]);
+    S.range = null; S.active = c.track;
+    drag = { type: zone, c: c.id, x0:x, y0:y, t0:t, moved:false, before, orig: { ...c }, multi };
+    render();
+  } else {
+    drag = { type:'range', x0:x, y0:y, t0: snapT(Math.max(0, t)), moved:false, before };
+    if (!multi) S.sel.clear();
+    S.range = null; S.active = S.tracks[laneAt(y)].id;
+    setPlayhead(drag.t0);
+  }
+});
+cv.addEventListener('pointermove', e => {
+  const { x, y, t } = posOf(e);
+  if (!drag){
+    const h = hitClip(x, y);
+    cv.style.cursor = y < RULER ? 'text' : !h ? 'crosshair' : (h.zone === 'l' || h.zone === 'r') ? 'ew-resize' : (h.zone === 'fi' || h.zone === 'fo') ? 'col-resize' : 'grab';
+    return;
+  }
+  if (!drag.moved && Math.abs(x - drag.x0) < 4 && Math.abs(y - drag.y0) < 4) return;
+  drag.moved = true;
+  if (drag.type === 'scrub'){ S.playhead = Math.max(0, snapT(t)); draw(); updateTime(); return; }
+  if (drag.type === 'range'){
+    const tt = snapT(Math.max(0, t));
+    S.range = { a: Math.min(drag.t0, tt), b: Math.max(drag.t0, tt) };
+    if (S.range.b - S.range.a < 0.01) S.range = null;
+    draw(); return;
+  }
+  // 클립 조작: 시작 상태에서 다시 계산(되돌리기 정확도)
+  S.clips = JSON.parse(drag.before).clips;
+  const c = S.clips.find(k => k.id === drag.c), o = drag.orig, tr = track(o.track), src = S.sources.get(o.src);
+  const srcDur = src ? src.buffer.duration : o.in + o.dur;
+  cv.style.cursor = drag.type === 'body' ? 'grabbing' : cv.style.cursor;
+  if (drag.type === 'l'){
+    let ns = snapT(o.start + (t - drag.t0), o.id), d = ns - o.start;
+    d = clamp(d, -o.in, o.dur - MIN); if (!tr.magnetic) d = Math.max(d, -o.start);
+    c.in = o.in + d; c.dur = o.dur - d; if (!tr.magnetic) c.start = o.start + d;
+  } else if (drag.type === 'r'){
+    let ne = snapT(endOf(o) + (t - drag.t0), o.id), d = ne - endOf(o);
+    d = clamp(d, -(o.dur - MIN), srcDur - (o.in + o.dur)); c.dur = o.dur + d;
+  } else if (drag.type === 'fi'){ c.fi = clamp(t - o.start, 0, o.dur - o.fo); }
+  else if (drag.type === 'fo'){ c.fo = clamp(endOf(o) - t, 0, o.dur - o.fi); }
+  else if (drag.type === 'body'){
+    const target = S.tracks[laneAt(Math.max(RULER, y))];
+    let ns = Math.max(0, o.start + (t - drag.t0));
+    if (S.snap){ const a = snapT(ns, o.id) - ns, b = snapT(ns + o.dur, o.id) - (ns + o.dur);
+      const pick = Math.abs(a) && (!Math.abs(b) || Math.abs(a) <= Math.abs(b)) ? a : b; ns = Math.max(0, ns + pick); }
+    c.track = target.id; c.xf = 0;
+    if (target.magnetic){ c._k = insertKey(target.id, ns + o.dur / 2, o.id); drag.ghost = { start: ns, track: target.id }; }
+    else { c.start = ns; drag.ghost = null; }
+  }
+  pack(); draw(); updateInspector(); updateTime();
+});
+function endDrag(){
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.type === 'scrub'){ if (P.on) play(); else render(); return; }
+  if (d.type === 'range'){ render(); return; }
+  if (!d.moved){
+    if (d.type === 'body' && !d.multi) S.sel = new Set([d.c]);
+    setPlayhead(d.t0); return;
+  }
+  pack();
+  if (snapshot() !== d.before) pushUndo(d.before);
+  P.on ? play() : render();
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+
+// ---------- 드래그 앤 드롭 ----------
+let dragDepth = 0;
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+window.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; $('drop').classList.add('show'); });
+window.addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--dragDepth <= 0){ dragDepth = 0; $('drop').classList.remove('show'); } });
+window.addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+window.addEventListener('drop', e => {
+  if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; $('drop').classList.remove('show');
+  const r = cv.getBoundingClientRect();
+  if (e.clientY > r.top + RULER && e.clientY < r.bottom && e.clientX > r.left && e.clientX < r.right){
+    const { y, t } = posOf(e); importFiles(e.dataTransfer.files, S.tracks[laneAt(y)].id, snapT(t));
+  } else importFiles(e.dataTransfer.files);
+});
+
+// ---------- 키보드 ----------
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input[type=text],select,textarea')) return;
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  const go = fn => { e.preventDefault(); fn(); };
+  if (k === ' ') go(togglePlay);
+  else if (mod && k === 'z') go(e.shiftKey ? redo : undo);
+  else if (mod && k === 'y') go(redo);
+  else if (mod && k === 'c') go(() => opCopy());
+  else if (mod && k === 'x') go(opCut);
+  else if (mod && k === 'v') go(opPaste);
+  else if (mod && k === 'd') go(opDup);
+  else if (mod && k === 'a') go(opSelectAll);
+  else if (mod && k === 'j') go(opMerge);
+  else if (mod && k === 'e') go(doExport);
+  else if (mod) return;
+  else if (k === 's' || k === 'b') go(opSplit);
+  else if (k === 'delete' || k === 'backspace') go(opDelete);
+  else if (k === 'escape') go(() => { S.sel.clear(); S.range = null; render(); });
+  else if (k === 'home') go(() => { setPlayhead(0); lanes.scrollLeft = 0; });
+  else if (k === 'end') go(() => setPlayhead(totalDur()));
+  else if (k === 'r') go(toggleRec);
+  else if (k === '=' || k === '+') go(() => zoomBy(1.5));
+  else if (k === '-' || k === '_') go(() => zoomBy(1 / 1.5));
+  else if (k === 'f') go(zoomFit);
+  else if (k === 'n') go(() => { S.snap = !S.snap; store.set('snap', S.snap); render(); toast(S.snap ? '스냅 켬' : '스냅 끔'); });
+  else if (k === 'arrowleft') go(() => setPlayhead(S.playhead - (e.shiftKey ? 5 : 1)));
+  else if (k === 'arrowright') go(() => setPlayhead(S.playhead + (e.shiftKey ? 5 : 1)));
+});
+
+// ---------- 알림 / 진행 ----------
+let toastT = 0;
+function toast(msg, ms = 2600){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms); }
+function modal(title, p, sub){
+  const m = $('modal'); if (!title){ m.classList.remove('show'); return; }
+  m.classList.add('show'); $('mTitle').textContent = title; $('mBar').style.width = Math.round((p || 0) * 100) + '%'; $('mSub').textContent = sub || '';
+}
+
+// ---------- 레벨 미터 / 녹음 시계 ----------
+function meterLoop(now){
+  if (R.on && !R.paused) R.t += (now - R.last) / 1000;
+  R.last = now;
+  if (R.on){ $('clock').textContent = fmtT(R.t).padStart(6, '0'); draw(); }
+  for (const [id, v] of [['mL', peakL], ['mR', peakR]]){
+    const el = $(id), db = linToDb(v), w = clamp((db + 60) / 60, 0, 1);
+    el.style.width = (w * 100) + '%'; el.className = v > 0.97 ? 'clip' : v > 0.6 ? 'hot' : '';
+  }
+  peakL *= 0.88; peakR *= 0.88;
+  requestAnimationFrame(meterLoop);
+}
+
+// ---------- 옵션 패널 연결 ----------
+function seg(id, key, cast, after){
+  const el = $(id);
+  const sync = () => el.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(opt[key]) === b.dataset.v));
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; opt[key] = cast(b.dataset.v); saveOpt(); sync(); after && after(); });
+  sync();
+}
+seg('srcSeg', 'source', String, updateRecUI);
+seg('fmtSeg', 'format', String, () => $('kbpsRow').style.display = opt.format === 'mp3' ? '' : 'none');
+seg('chSeg', 'ch', Number);
+seg('scopeSeg', 'scope', String);
+$('kbpsRow').style.display = opt.format === 'mp3' ? '' : 'none';
+$('kbps').value = opt.kbps; $('kbps').onchange = () => { opt.kbps = +$('kbps').value; saveOpt(); };
+$('normChk').checked = opt.norm; $('normChk').onchange = () => { opt.norm = $('normChk').checked; saveOpt(); };
+$('fname').value = opt.name; $('fname').oninput = () => { opt.name = $('fname').value; saveOpt(); };
+$('thr').value = opt.thr; $('minSil').value = opt.minSil;
+const silLabels = () => { $('thrV').textContent = opt.thr + ' dB'; $('minV').textContent = opt.minSil.toFixed(1) + '초'; };
+$('thr').oninput = () => { opt.thr = +$('thr').value; silLabels(); saveOpt(); };
+$('minSil').oninput = () => { opt.minSil = +$('minSil').value; silLabels(); saveOpt(); };
+silLabels();
+$('recTrack').onchange = () => { S.active = $('recTrack').value; render(); };
+
+function setPro(on){
+  S.pro = on; store.set('pro', on);
+  document.body.classList.toggle('pro', on); $('optBtn').classList.toggle('on', on);
+  requestAnimationFrame(() => render());
+}
+
+// ---------- 버튼 연결 ----------
+const on = (id, fn) => $(id).addEventListener('click', fn);
+on('recBtn', toggleRec); on('rPause', toggleRecPause);
+on('bPlay', togglePlay); on('bStart', () => { setPlayhead(S.range ? S.range.a : 0); lanes.scrollLeft = 0; });
+on('bSplit', opSplit); on('bDel', opDelete); on('bUndo', undo); on('bRedo', redo);
+on('bZi', () => zoomBy(1.5)); on('bZo', () => zoomBy(1 / 1.5)); on('bFit', zoomFit);
+on('pCopy', () => opCopy()); on('pCut', opCut); on('pPaste', opPaste); on('pDup', opDup); on('pMerge', opMerge);
+on('pFin', () => opFade('fi')); on('pFout', () => opFade('fo')); on('pX', opXfade);
+on('pNorm', opNormalize); on('pSil', opSilence); on('silBtn', opSilence);
+on('pSnap', () => { S.snap = !S.snap; store.set('snap', S.snap); render(); });
+on('pTrack', addTrack);
+on('optBtn', () => setPro(!S.pro));
+on('exportBtn', doExport); on('exportBtn2', doExport);
+on('addFile', () => $('fileIn').click()); on('emptyOpen', () => $('fileIn').click());
+$('fileIn').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
+on('folderBtn', openFolder);
+window.addEventListener('resize', () => render());
+window.addEventListener('beforeunload', e => { if ((dirty && S.clips.length) || R.on){ e.preventDefault(); e.returnValue = ''; } });
+
+// 시작
+document.body.classList.toggle('pro', S.pro); $('optBtn').classList.toggle('on', S.pro);
+$('srInfo').textContent = '녹음은 브라우저 안에서만 처리됩니다. PC 소리는 공유 창에서 「시스템 오디오도 공유」를 켜야 들어옵니다.';
+setPlayIcon(); render(); requestAnimationFrame(meterLoop);
+
+// 테스트용 접근점
+window.__studio = { S, H, opt, addSource, newClip, edit, pack, undo, redo, opSplit, opDelete, opCopy, opCut, opPaste, opDup,
+  opMerge, opFade, opXfade, opNormalize, opSilence, addTrack, removeTrack, deleteRange, totalDur, trackClips, renderRange,
+  mp3Blob, wavBlob, insertKey, setPlayhead, importFiles };
 })();
 </script>
 </body>
